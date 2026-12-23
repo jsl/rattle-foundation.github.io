@@ -15,10 +15,12 @@ description: Install the Rattle compiler for Linux or Windows with one line, or 
 <pre class="line" tabindex="0"><code>curl -fsSL {{url}}/install.sh | sh</code></pre>
 <p>For x86-64 processors with AVX2. You need Python 3.11 or newer, {{linux_disk}} of free disk and no Rust. The download is {{linux_size}}.</p>
 <p>The script stops if either checksum of the download is wrong, before it unpacks anything, and says which startup file it changed. Run it again to update: the old version stays, and the script says how to go back.</p>
-<pre tabindex="0"><code>cargo-rattle new hello
+<pre tabindex="0"><code>. ~/.rattle/env
+cargo-rattle new hello
 cd hello
-cargo-rattle run</code></pre>
-<p>This compiles the program and starts it. It proves nothing yet, and says so. <a href="{{repo}}/blob/{{tag}}/rattle/docs/FIRST-PROOF.md">Your first proof</a> takes about fifteen minutes from here.</p>
+cargo-rattle run
+cargo-rattle prove</code></pre>
+<p>The first line lets this terminal find Rattle; new ones do by themselves. <code>run</code> starts the program and proves nothing, <code>prove</code> proves what its contract says. <a href="{{repo}}/blob/{{tag}}/rattle/docs/FIRST-PROOF.md">Your first proof</a> of your own takes about fifteen minutes from here.</p>
 </div>
 </section>
 
