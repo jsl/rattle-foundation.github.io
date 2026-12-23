@@ -17,9 +17,11 @@
     return;
   }
   const megabytes = Number(root.dataset.megabytes);
+  const buttons = [...root.querySelectorAll("[data-example]")];
   let worker = null;
-  let running = 0;
-  let loaded = 0;
+  let last = 0;          // the number of the last check: counted up for ever, so that no answer is taken for another check's
+  let busy = false;      // a check is running
+  let checked = null;    // the text that was sent: a verdict stands only beside exactly this text
 
   const say = (text) => { $("progress").textContent = text; };
 
@@ -33,77 +35,131 @@
     $("said").parentElement.hidden = said === "";
   }
 
-  function finish() {
-    running = 0;
+  function hide() { $("verdict").hidden = true; }
+
+  function idle() {
+    busy = false;
     $("check").disabled = false;
     $("stop").disabled = true;
+    source.readOnly = false;
+    for (const b of buttons) b.disabled = false;
+  }
+
+  function working() {
+    busy = true;
+    $("check").disabled = true;
+    $("stop").disabled = false;
+    source.readOnly = true;
+    for (const b of buttons) b.disabled = true;
+  }
+
+  function drop() {
+    worker?.terminate();
+    worker = null;
+  }
+
+  /** The declarations that the checker says it admitted, from its summary line, or null if there is none. */
+  function admitted(text) {
+    const m = /(\d+) declaration\(s\) admitted/.exec(text);
+    return m ? Number(m[1]) : null;
   }
 
   function answer(m) {
     const seconds = (m.ms / 1000).toFixed(1);
-    if (m.failedToLoad) {
+    const said = m.text.trim();
+    if (source.value !== checked) {
+      // cannot happen while the editor is read-only; if it does, the answer is for another text
+      hide();
+      say("The text has changed. Press Check.");
+    } else if (m.failedToLoad) {
       show("unsettled", "The checker did not load.", "Nothing was checked. Try again, or check your connection.", m.trap);
+      say("");
+    } else if (m.status === 0 && admitted(said) === 0) {
+      show("unsettled", "Nothing to check.", "The text has no declaration, so there is nothing that AnTT could accept or refuse.", said);
+      say("");
+    } else if (m.status === 0 && admitted(said) === null) {
+      // exit status 0 without the checker's own summary: not a verdict that this page will call a yes
+      show("unsettled", "No verdict.", "The checker ended without saying what it admitted.", said);
+      say("");
+    } else if (m.status === 0 && (/(\d+) with holes/.exec(said)?.[1] > 0 || /(\d+) axioms?\b/.exec(said)?.[1] > 0)) {
+      // a hole or an axiom is not a proof: this page does not call it a yes
+      show("unsettled", "No verdict.", "The text has a hole or an axiom, so it is not a finished proof.", said);
+      say("");
     } else if (m.status === 0) {
-      show("proved", "Accepted.", `AnTT checked every declaration in ${seconds} s.`, m.text.trim());
+      show("proved", "Accepted.", `AnTT checked every declaration in ${seconds} s.`, said);
+      say("");
     } else if (m.status === 1) {
-      show("refused", "Refused.", `AnTT does not accept this text. It answered in ${seconds} s.`, m.text.trim());
+      show("refused", "Refused.", `AnTT does not accept this text. It answered in ${seconds} s.`, said);
+      say("");
     } else if (m.status === null) {
       const stack = /call stack/i.test(m.trap || "");
       show("unsettled", "No verdict.", stack
         ? "The browser’s own stack ran out before the checker’s limit did. That says nothing about whether your text is right."
-        : "The checker stopped before it could answer. That says nothing about whether your text is right.", m.text.trim());
-      worker?.terminate();
-      worker = null;
+        : "The checker stopped before it could answer. That says nothing about whether your text is right.", said);
+      say("");
+      drop();
     } else {
-      show("unsettled", "No verdict.", "The checker could not tell, and its words say why. That says nothing about whether your text is right.", m.text.trim());
+      show("unsettled", "No verdict.", "The checker could not tell, and its words say why. That says nothing about whether your text is right.", said);
+      say("");
     }
-    say("");
-    finish();
+    idle();
   }
 
   function start() {
-    worker = new Worker("/try/worker.js", { type: "module" });
-    worker.onmessage = ({ data }) => {
+    const mine = new Worker("/try/worker.js", { type: "module" });
+    worker = mine;
+    mine.onmessage = ({ data }) => {
+      if (mine !== worker || data.id !== undefined && data.id !== last) return;   // an old worker or an old check
       if (data.type === "loading") {
-        loaded = data.bytes;
-        say(`Loading the checker: ${Math.min(megabytes, loaded / 1e6).toFixed(1)} of ${megabytes} MB`);
+        say(`Loading the checker: ${Math.min(megabytes, data.bytes / 1e6).toFixed(1)} of ${megabytes} MB`);
       } else if (data.type === "checking") {
         say("Checking…");
-      } else if (data.type === "done" && data.id === running) {
+      } else if (data.type === "done" && busy) {
         answer(data);
       }
     };
-    worker.onerror = () => {
-      worker = null;
+    mine.onerror = () => {
+      if (mine !== worker) return;
+      drop();
       show("unsettled", "The checker did not load.", "Nothing was checked. Try again, or check your connection.", "");
       say("");
-      finish();
+      idle();
     };
   }
 
   $("check").addEventListener("click", () => {
+    if (busy) return;
     if (!worker) start();
-    running += 1;
-    $("check").disabled = true;
-    $("stop").disabled = false;
-    $("verdict").hidden = true;
+    last += 1;
+    checked = source.value;
+    working();
+    hide();
     say("Starting…");
-    worker.postMessage({ type: "check", id: running, version: root.dataset.version || "1", source: source.value });
+    worker.postMessage({ type: "check", id: last, version: root.dataset.version || "1", source: checked });
   });
 
   $("stop").addEventListener("click", () => {
-    worker?.terminate();
-    worker = null;
-    $("verdict").hidden = true;
+    if (!busy) return;
+    drop();
+    hide();
     say("Stopped. Nothing was decided.");
-    finish();
+    idle();
     $("check").focus();
   });
 
-  for (const b of root.querySelectorAll("[data-example]")) {
+  // A verdict stands only beside the text that was checked.
+  source.addEventListener("input", () => {
+    if (!$("verdict").hidden) {
+      hide();
+      say("The text has changed. Press Check.");
+    }
+  });
+
+  for (const b of buttons) {
     b.addEventListener("click", () => {
+      if (busy) return;
       source.value = examples[b.dataset.example];
-      $("verdict").hidden = true;
+      hide();
       say("");
     });
   }

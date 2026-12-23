@@ -77,8 +77,10 @@ async function waitVerdict(page, ms = 180000) { await page.waitForFunction(() =>
 // 3. the memory limit: a text that needs more than the module may hold
 {
   const page = await open();
-  await put(page, wide(20000)); await page.click("#check");
+  // a text of some megabytes: the editor is hidden while it is set, or the browser spends minutes laying it out
+  await page.evaluate((t) => { const e = document.getElementById("source"); e.style.display = "none"; e.value = t; document.getElementById("check").click(); }, wide(200000));
   const r = await waitVerdict(page);
+  await page.evaluate(() => { document.getElementById("source").style.display = ""; });
   ok(r === "No verdict.", `a text that needs too much memory gives "No verdict" (got ${r})`);
   await put(page, wrong); await page.click("#check");
   await page.waitForFunction(() => document.getElementById("result").textContent === "Refused.", null, { timeout: 180000 });
@@ -130,6 +132,48 @@ async function waitVerdict(page, ms = 180000) { await page.waitForFunction(() =>
   await put(page, right); await page.click("#check");
   const r = await waitVerdict(page, 60000);
   ok(r !== "Accepted." && r !== null, `a worker that does not start gives no "Accepted" (got ${r})`);
+  await page.context().close();
+}
+
+// 7. a verdict stands only beside the text that was checked: (a) edit after a verdict, (b) change the text while a check runs
+{
+  const page = await open();
+  await put(page, right); await page.click("#check");
+  ok(await waitVerdict(page) === "Accepted.", "setup: a right theorem is accepted");
+  await page.click("#source"); await page.keyboard.press("End"); await page.keyboard.type(" ");
+  ok(await shown(page) === null, "(a) after an edit the verdict is gone");
+  ok((await page.textContent("#progress")).startsWith("The text has changed"), "(a) and the page says that the text has changed");
+  await page.click("[data-example=wrong]");
+  ok(await shown(page) === null, "(a) loading an example clears the verdict");
+  await page.context().close();
+}
+{
+  const page = await open();
+  await put(page, right); await page.click("#check");
+  // while it runs: the editor is read-only, the examples are disabled, and clicking them (even by script) changes nothing
+  ok(await page.evaluate(() => document.getElementById("source").readOnly), "(b) the editor is read-only while a check runs");
+  ok(await page.evaluate(() => [...document.querySelectorAll("[data-example]")].every((b) => b.disabled)), "(b) the example buttons are disabled while a check runs");
+  await page.evaluate(() => document.querySelector("[data-example=wrong]").click());
+  await page.focus("#source"); await page.keyboard.type("xyz");
+  ok(await page.evaluate((t) => document.getElementById("source").value === t, right), "(b) the text did not change while the check ran");
+  const r = await waitVerdict(page);
+  ok(r === "Accepted.", "(b) the verdict is for the text that was sent");
+  ok(await page.evaluate((t) => document.getElementById("source").value === t, right), "(b) and it stands beside that text");
+  await page.context().close();
+}
+
+// 8. what counts as a yes: nothing to check, imports only, a hole, an axiom, a module that is not there, a warning
+{
+  const page = await open();
+  const answer = async (text) => { await put(page, text); await page.click("#check"); await page.waitForFunction(() => !document.getElementById("check").disabled, null, { timeout: 180000 }); return shown(page); };
+  ok(await answer("") === "Nothing to check.", "an empty text: nothing to check");
+  ok(await answer("-- only a comment\n") === "Nothing to check.", "only a comment: nothing to check");
+  ok(await answer("from std.Nat use ℕ\n") === "Nothing to check.", "only imports: nothing to check");
+  ok(await answer(header + "h : (n : ℕ) → n + zero ≡ n\nh n = ?x\n") === "Refused.", "a hole is refused");
+  ok(await answer(header + "axiom bad : (n : ℕ) → n + suc zero ≡ n\n") !== "Accepted.", "an axiom is not accepted");
+  ok(await answer("from std.Nope use Foo\n\nx : Foo\nx = Foo\n") === "Refused.", "a module that is not there is refused");
+  ok(await answer(header + "x : ℕ\nx = zero\n\uFFFE\n") === "Refused.", "a character that is not one is refused");
+  ok(await answer(right.replace("zero,", "zero, suc,")) === "Accepted.", "a text with only a warning is accepted");
   await page.context().close();
 }
 

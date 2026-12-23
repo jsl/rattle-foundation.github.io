@@ -238,6 +238,7 @@ button { font: inherit; cursor: pointer; color: inherit; }
 button.button { border: 0; }
 button.second { background: transparent; }
 button:disabled { opacity: .5; cursor: default; }
+.editor[readonly] { opacity: .6; cursor: default; }
 .try { margin-block-start: 2.25rem; max-width: 46rem; }
 .try label { display: block; margin-block-start: 1.5rem; margin-block-end: .5rem; font-weight: 600; }
 .editor {
@@ -259,3 +260,5 @@ button:disabled { opacity: .5; cursor: default; }
   .verdict .answer { margin-inline: -1rem; }
   .try .row .button, .try .row .second { flex: 1 1 100%; }
 }
+/* the stage ends with a line of its own: the first section after it needs none */
+.stage + .page > section:first-child { border-block-start: 0; }
