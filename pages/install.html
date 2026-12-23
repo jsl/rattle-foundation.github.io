@@ -4,16 +4,17 @@ description: Install the Rattle compiler for Linux or Windows with one line, or 
 <div class="opening">
 <h1>Install Rattle</h1>
 <p class="lede">Run one line. It downloads the current release, checks it, and puts it in your home folder. It needs no administrator rights, and it sends nothing anywhere.</p>
-<p>You don’t need a big machine. The first program that <code>cargo-rattle new</code> writes builds in 0.2 seconds, and proves in about 7 seconds with 4 GB of memory, 15 with 2 GB and 24 with 1 GB (measured on 4 processors with {{release}}). Larger programs need more memory. The 32 GB that you may have read about are for building the compiler from source, which you don’t do here.</p>
+<p>You don’t need a big machine. The first program that <code>cargo-rattle new</code> writes builds in 0.2 seconds, and proves in about 7 seconds with 4 GB of memory, 15 with 2 GB and 24 with 1 GB, for the whole of <code>cargo-rattle prove</code>, measured with {{release}} on four threads of a cloud server. The listings on this site show only its proof step, which is shorter. Larger programs need more memory. The 32 GB that you may have read about are for building the compiler from source, which you don’t do here.</p>
 <p>{{release}} is early, and nobody has audited it. Use it on code that you trust.</p>
 </div>
 
 <section>
-<h2>Linux</h2>
+<h2 id="linux">Linux</h2>
 <div class="body">
 <p>The script downloads Rattle from GitHub, checks its sha256, unpacks it into <code>~/.rattle</code>, and adds one line to your shell’s startup file. It needs no root. <a href="/install.sh">Read it first</a>.</p>
 <pre class="line" tabindex="0"><code>curl -fsSL {{url}}/install.sh | sh</code></pre>
 <p>For x86-64 processors with AVX2. You need Python 3.11 or newer, {{linux_disk}} of free disk and no Rust. The download is {{linux_size}}.</p>
+<p>Ubuntu 22.04 has Python 3.10, and the script stops there. Run <code>sudo apt install python3.11</code>, take the way by hand below, and start the tool as <code>python3.11 rattle-x86_64-linux/cargo-rattle new hello</code>.</p>
 <p>The script stops if either checksum of the download is wrong, before it unpacks anything, and says which startup file it changed. Run it again to update: the old version stays, and the script says how to go back.</p>
 <pre tabindex="0"><code>. ~/.rattle/env
 cargo-rattle new hello
@@ -25,11 +26,11 @@ cargo-rattle prove</code></pre>
 </section>
 
 <section>
-<h2>Windows</h2>
+<h2 id="windows">Windows</h2>
 <div class="body">
 <p>The script downloads Rattle from GitHub, checks its sha256, unpacks it into <code>%USERPROFILE%\.rattle</code>, and adds that folder to your user PATH. It needs no administrator. <a href="/install.ps1">Read it first</a>.</p>
 <pre class="line" tabindex="0"><code>irm {{url}}/install.ps1 | iex</code></pre>
-<p>In PowerShell 5.1 or 7, on x86-64. You need Python 3.11 or newer. The download is {{windows_size}}. Programs compile and run on Windows, but nothing can be proved there yet.</p>
+<p>In PowerShell 5.1 or 7, on x86-64. You need Python 3.11 or newer. The download is {{windows_size}}. Programs compile and run on Windows, but nothing can be proved there yet: <code>cargo-rattle prove</code> needs Linux, or WSL.</p>
 <p>The programs aren’t signed, so Windows may warn you when you start one. Choose “More info”, then “Run anyway”.</p>
 </div>
 </section>
@@ -55,7 +56,7 @@ curl -fsSL {{url}}/install.sh | sh -s -- --uninstall</code></pre>
 <section>
 <h2 id="by-hand">By hand</h2>
 <div class="body">
-<p>If you would rather not run a script, this is all it does. On Linux:</p>
+<p>If you would rather not run a script, this is all it does. On Linux, <code>tar</code> needs <code>xz-utils</code> to read the archive (<code>sudo apt install xz-utils</code> on Ubuntu and Debian):</p>
 <pre tabindex="0"><code>curl -LO {{repo}}/releases/download/{{tag}}/{{linux_file}}
 tar xf {{linux_file}}
 export PATH="$PWD/rattle-x86_64-linux:$PATH"
@@ -107,6 +108,6 @@ cd rattle-x86_64-windows
 </tbody>
 </table>
 </div>
-<p>Fields are only ever added, so ignore the ones you do not know. A field that is there for one file is there for all of them. The file <a href="{{repo}}/blob/main/rattle/docs/package-layout.md">package-layout.md</a> describes what is inside the archives and what will not change.</p>
+<p>Fields are only ever added, so ignore the ones you do not know. A field that is there for one file is there for all of them. The file <a href="{{repo}}/blob/{{tag}}/rattle/docs/package-layout.md">package-layout.md</a> describes what is inside the archives and what will not change.</p>
 </div>
 </section>
