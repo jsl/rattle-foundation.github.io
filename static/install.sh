@@ -208,7 +208,7 @@ check_system() {
         Linux) ;;
         Darwin)
             say "Rattle has no download for the Mac yet, so nothing was installed."
-            say "What works there today: the proof checker AnTT runs on Apple silicon."
+            say "What works there today: the proof checker AnTT, on Apple silicon: $SITE/install/"
             say "The Mac port is issue 192: $REPO_DEFAULT/issues/192"
             exit 1 ;;
         MINGW*|MSYS*|CYGWIN*)

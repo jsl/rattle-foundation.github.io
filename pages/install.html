@@ -49,7 +49,12 @@ curl -fsSL {{url}}/install.sh | sh -s -- --uninstall</code></pre>
 <section>
 <h2>Mac</h2>
 <div class="body">
-<p>There is no download for the Mac yet. It is being built inside this project, and <a href="{{repo}}/issues/192">issue 192</a> looks for people who build it. The proof checker AnTT already <a href="{{repo}}/blob/main/antt/docs/building-on-macos.md">runs on Apple silicon</a>, and the compiler runs there in a Linux VM.</p>
+<p>There is no compiler for the Mac yet. It is being built inside this project, and <a href="{{repo}}/issues/192">issue 192</a> says who does what. Until then it runs there in a Linux VM.</p>
+<p>The proof checker AnTT comes on its own, for Apple silicon and macOS 11 or newer. It was tested with macOS 15:</p>
+<pre tabindex="0"><code>curl -LO {{repo}}/releases/download/{{tag}}/antt-aarch64-macos.tar.gz
+tar xzf antt-aarch64-macos.tar.gz
+./antt-aarch64-macos/antt --version</code></pre>
+<p>Nothing is signed by a developer yet, so macOS may refuse a copy that a browser downloaded. The README in the package says what to do then.</p>
 </div>
 </section>
 
@@ -90,7 +95,7 @@ cd rattle-x86_64-windows
 <tr><td><code>date</code></td><td>The day of the release, as <code>YYYY-MM-DD</code>.</td></tr>
 <tr><td><code>preview</code></td><td><code>true</code> while the release is a preview.</td></tr>
 <tr><td><code>page</code></td><td>The address of the release page on GitHub.</td></tr>
-<tr><td><code>artifacts</code></td><td>The four files of the release.</td></tr>
+<tr><td><code>artifacts</code></td><td>The files of the release, five in {{release}}.</td></tr>
 <tr><td><code>product</code></td><td><code>rattle</code> or <code>antt</code>.</td></tr>
 <tr><td><code>os</code></td><td><code>linux</code> or <code>windows</code>.</td></tr>
 <tr><td><code>arch</code></td><td><code>x86_64</code>.</td></tr>
@@ -104,7 +109,7 @@ cd rattle-x86_64-windows
 <tr><td><code>folder</code></td><td>The one folder at the top of the archive.</td></tr>
 <tr><td><code>bin</code></td><td>The programs in it, each with its path below <code>folder</code>, for example <code>"cargo-rattle": "cargo-rattle"</code>.</td></tr>
 <tr><td><code>can_prove</code></td><td><code>true</code> if the package holds the proof kit. Only the Linux package of Rattle does.</td></tr>
-<tr><td><code>needs</code></td><td>What the machine needs: <code>avx2</code> for the processor, <code>python&gt;=3.11</code> for <code>cargo-rattle</code>. The list is empty if nothing is needed.</td></tr>
+<tr><td><code>needs</code></td><td>What the machine needs: <code>avx2</code> for the processor, <code>macos&gt;=11</code> for the system, <code>python&gt;=3.11</code> for <code>cargo-rattle</code>. The list is empty if nothing is needed.</td></tr>
 </tbody>
 </table>
 </div>

@@ -11,9 +11,9 @@
       "file": "rattle-x86_64-linux.tar.xz",
       "archive": "tar.xz",
       "bytes": 311381280,
-      "unpacked_bytes": 3469777378,
+      "unpacked_bytes": 3471153202,
       "sha256": "66f6d9ab1eab50afab4fb327db193996cc01487e0e582042742ddf9201189d79",
-      "sha512": "8971c8a63cf519c46471d492eedebaf1756a695015430e1fc6edfb361231288c3356a6142807494e6c5c43602ee9f17393ad67262a601d963b1af54141f25f2b",
+      "sha512": "56f9b2fe55cf366f8e54cb5653695b0bacb4c02010a05fe08d1122131451415bf70bf023dc35f40b730721482b2fcfdc0d26fa4bcfc5dc901545d8d4e323114b",
       "folder": "rattle-x86_64-linux",
       "bin": {
         "rattle": "rattle",
@@ -34,9 +34,9 @@
       "file": "rattle-x86_64-windows.zip",
       "archive": "zip",
       "bytes": 53866448,
-      "unpacked_bytes": 157338694,
+      "unpacked_bytes": 158516491,
       "sha256": "3322bc405f150385acb5e304ddab8dc5dbf1b10bbc75e21187eb7cd05106ec1a",
-      "sha512": "62c5850adfb43ff91023b8087cdd075c5028ea4f5ada7f66ad061ff3b1195e667a11cda02f53901344724e19af038a178ecce891c7a3f267a9f2dc3e456e830a",
+      "sha512": "5cee9dc27b3e692851f01aad9fd631fefc0559390b886033b492e16c1b45a53757f93fba2d4e94b000a3e2106f7baa0f6dc75ed3ca0677e716e0a21014b1f3b5",
       "folder": "rattle-x86_64-windows",
       "bin": {
         "rattle": "rattle.exe",
@@ -54,9 +54,9 @@
       "file": "antt-x86_64-linux.tar.gz",
       "archive": "tar.gz",
       "bytes": 28322835,
-      "unpacked_bytes": 70023449,
+      "unpacked_bytes": 70116909,
       "sha256": "08b6f26aaec9ad83e6e4a773253f3c90eeec0c07da96c935883ffc9b1b59e765",
-      "sha512": "a0ec21f31a92e6da4fc31f903b63e90d0f348669f57ae056d3a7531ab88de0965f13636b8a9906cec2b20491e5366cfed7fd1c78e8fd8fe4edcbf8b96d4cc61d",
+      "sha512": "44778880557640d7eb1d2afa961c3e1475f85bdc234b5cd46bc24ada026ca76b6207de9a24794ecdf8a31e2a776ecc701932261d13f39a9b652d3af9b894f215",
       "folder": "antt-x86_64-linux",
       "bin": {
         "antt": "antt",
@@ -72,9 +72,9 @@
       "file": "antt-x86_64-windows.zip",
       "archive": "zip",
       "bytes": 28949484,
-      "unpacked_bytes": 71461315,
+      "unpacked_bytes": 71554765,
       "sha256": "fecd4b0f4a1be973fcd827e8f752b87c58543cb3ad9f02f7a13b3e1c2d21322f",
-      "sha512": "b97e178e71e014fd64b3ac2e45df59e5839448cc475f441996e00ca7b9505a805a14e838ec7e2bbd95efbe4be10ad2d442bb322dd8afe7ab2a030ed4b9be6aef",
+      "sha512": "738a74193866a51a0fe2a005e2148f41045e95d28064ecc7930cb1b138d394d862dfefdab03b4974feb4b4d68939a40fe9b3db4cace9b9136011f43eca4f0545",
       "folder": "antt-x86_64-windows",
       "bin": {
         "antt": "antt.exe",
@@ -82,6 +82,26 @@
       },
       "can_prove": false,
       "needs": []
+    },
+    {
+      "product": "antt",
+      "os": "macos",
+      "arch": "aarch64",
+      "file": "antt-aarch64-macos.tar.gz",
+      "archive": "tar.gz",
+      "bytes": 25326912,
+      "unpacked_bytes": 56494627,
+      "sha256": "5e1e1735d38d8e5be72e424b327527334b1245eea6f81233358d73a8b2ebb1fc",
+      "sha512": "aca6899ad5eef9c335f4d86aa7c268e16dc248b567d0a32a3dcbf852d139ff5a4eb27dfd305d0d66b9da5cd7b60ff7737d947872193963eeccffdd066e549e1b",
+      "folder": "antt-aarch64-macos",
+      "bin": {
+        "antt": "antt",
+        "antt-core": "antt-core"
+      },
+      "can_prove": false,
+      "needs": [
+        "macos>=11"
+      ]
     }
   ]
 }
