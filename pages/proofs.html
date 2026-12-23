@@ -1,0 +1,44 @@
+title: What does a Rattle proof guarantee?
+description: A proved Rattle program has no undefined behavior and keeps its contract, for any input and any thread schedule, if the trusted parts are correct. What those are.
+
+<div class="opening">
+<h1>What does a Rattle proof guarantee?</h1>
+<p class="lede">If the trusted parts below are correct, every run of a proved program has no undefined behavior, for any input and any order of its threads, and it keeps the contract of <code>main</code>. If the contract says that it never panics, it never panics.</p>
+<p>A proof reaches all the way to the machine code. This holds on Linux with an x86-64 processor, for programs without foreign code.</p>
+</div>
+
+<section>
+<h2>From your code to the processor</h2>
+<div class="body">
+<div class="scroll" tabindex="0">
+<table>
+<thead><tr><th scope="col">Step</th><th scope="col">Is it proved?</th></tr></thead>
+<tbody>
+<tr><td>Your code and its contract, read into the compiler’s own form (MIR)</td><td>No. It is trusted, and tested.</td></tr>
+<tr><td>MIR to x86-64 machine code, with optimizations</td><td>Yes.</td></tr>
+<tr><td>Machine code on the processor and Linux</td><td>No. The model of both is tested against real ones.</td></tr>
+</tbody>
+</table>
+</div>
+<p>The proof checker AnTT is trusted too. It is new, and no person has read its kernel line by line.</p>
+</div>
+</section>
+
+<section>
+<h2>What a proof doesn’t say</h2>
+<div class="body">
+<ul>
+<li>That the contract says enough. The checker proves what you wrote, so read the contract.</li>
+<li>That the program won’t run out of stack or memory. A proved program can still stop for that reason.</li>
+<li>Anything about speed, or about what somebody can learn from its timing.</li>
+<li>Anything about a program that was built without proofs. There, even safe code can corrupt memory.</li>
+</ul>
+</div>
+</section>
+
+<section>
+<h2>Known holes</h2>
+<div class="body">
+<p>Rattle is a research preview. Nobody has audited it, and it has holes that are known and written down. <a href="{{repo}}/blob/main/rattle/docs/THREAT_MODEL.md">The threat model</a> lists what is trusted and every hole that the project knows of. If you find another one, please <a href="{{repo}}/security/advisories/new">report it privately</a>.</p>
+</div>
+</section>

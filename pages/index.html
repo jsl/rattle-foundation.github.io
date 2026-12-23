@@ -1,0 +1,79 @@
+title: Rattle programming language: write it like Rust, prove that it works
+description: Rattle is a Rust-like programming language whose compiler checks a proof that a function keeps its promise, for every input. Download it for Linux and Windows.
+
+<div class="first">
+<div>
+<h1>Write it like Rust.<br>Prove that it works.</h1>
+<p class="lede">Rattle is a programming language that looks like Rust. A function can state what it promises, and the compiler checks a proof that it keeps the promise, for every input.</p>
+<p class="by">Anthropic released Rattle in December 2026 and doesn’t maintain it. This independent project does, in the open, and it isn’t affiliated with Anthropic.</p>
+</div>
+<div class="get">
+<a class="button" href="/install/">Install</a>
+<p>{{release}}, {{released}}.<br>Linux and Windows, x86-64.</p>
+</div>
+</div>
+
+<section>
+<h2 class="wide">The same function twice</h2>
+<div class="wide">
+<div class="pair">
+<div class="refused">
+<h3>Refused</h3>
+<pre tabindex="0"><code>fn max(a: u32, b: u32) -&gt; u32
+<b>    ensures { (result ≥ a) × (result ≥ b) }
+    ensures { (result ≡ a) ⊎ (result ≡ b) }</b>
+{
+<span class="changed">    if a &lt; b { a } else { b }</span>}</code></pre>
+<pre class="answer"><code>error: `max` has goals that its tactic doesn't prove
+…
+-- The hypotheses hold, and the goal fails, where it asks for … at <b>`known.args.a` = `1`, `known.if-a-b.value` = `0`, `known.args.b` = `0`</b>
+…
+error: the theorem of `hello` failed, so nothing is proved</code></pre>
+<p>The branches are swapped. The checker names a case that breaks the promise: with <code>a</code> = 1 and <code>b</code> = 0, <code>max</code> returns 0.</p>
+</div>
+<div class="proved">
+<h3>Proved</h3>
+<pre tabindex="0"><code>fn max(a: u32, b: u32) -&gt; u32
+<b>    ensures { (result ≥ a) × (result ≥ b) }
+    ensures { (result ≡ a) ⊎ (result ≡ b) }</b>
+{
+<span class="changed">    if a &lt; b { b } else { a }</span>}</code></pre>
+<pre class="answer"><code>     Proving hello v0.1.0 (.)
+     Proving the program `hello` as a whole
+      <b>Proved `hello` (5 steps, 4.1s)</b>
+        Made the proved program target/prove/bin/hello
+…</code></pre>
+<p>This holds for every <code>a</code> and <code>b</code>. There are 18 quintillion pairs of them, and none had to be tried.</p>
+</div>
+</div>
+<p class="note">The bold lines are the contract, and the rest is Rust. In a contract <code>×</code> means “and”, <code>⊎</code> means “or”, and <code>≡</code> means “equals”. Below each function stands what <code>cargo-rattle prove</code> answers in {{release}}; three dots mark lines left out.</p>
+</div>
+</section>
+
+<section>
+<h2>A short summary</h2>
+<div class="body">
+<dl class="facts">
+<dt>Syntax</dt><dd>Rust’s: ownership, borrowing, traits, generics, closures, <code>async</code></dd>
+<dt>Contracts</dt><dd><code>requires</code> and <code>ensures</code>, written in AnTT, a proof assistant like Agda or Lean</dd>
+<dt>Overflow, bounds</dt><dd>proved absent, so nothing is checked while the program runs</dd>
+<dt>Unsafe code</dt><dd>allowed, and it needs a proof like the rest</dd>
+<dt>Ordinary Rust</dt><dd>a dialect of its own reads <code>.rs</code> files and can prove them safe without contracts</dd>
+<dt>Compiler</dt><dd>written in Rattle, with its own optimizer and code generator</dd>
+<dt>Proofs reach</dt><dd>x86-64 machine code on Linux</dd>
+<dt>Runs on</dt><dd>Linux; Windows, without proofs so far; <a href="{{repo}}#platform-support">ARM64, macOS and WebAssembly are being built</a></dd>
+<dt>License</dt><dd>Apache 2.0</dd>
+<dt>Status</dt><dd>a research preview with <a href="/proofs/">known holes</a> and no audit; please don’t run a bank on it</dd>
+</dl>
+</div>
+</section>
+
+<section>
+<h2>News</h2>
+<div class="body">
+<dl class="facts">
+<dt><time datetime="2026-12-23">23 Dec 2026</time></dt><dd><a href="{{repo}}/tree/main/rattle/docs/language">The language reference</a>: what each construct does, with a test behind every statement</dd>
+<dt><time datetime="2026-12-22">22 Dec 2026</time></dt><dd><a href="{{repo}}/releases/tag/v0.1.0-preview.1">Preview 1</a>: the compiler as a download, so nobody has to build it for hours</dd>
+</dl>
+</div>
+</section>

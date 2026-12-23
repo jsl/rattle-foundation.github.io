@@ -1,0 +1,51 @@
+title: Install Rattle on Linux and Windows
+description: Download the Rattle compiler for Linux or Windows, unpack it and run a first program in a few minutes, without building it from source.
+
+<div class="opening">
+<h1>Install Rattle</h1>
+<p class="lede">Rattle comes as an archive for Linux and for Windows. You unpack it and put the folder on your path. There is nothing to build: building the compiler from source takes hours, and you don’t need to.</p>
+<p>{{release}} is early and has known security bugs. Use it only on code that you trust.</p>
+</div>
+
+<section>
+<h2>Linux</h2>
+<div class="body">
+<p>For x86-64 processors with AVX2. You need Python 3.11 or newer, 4 GB of free disk and no Rust. The download is {{linux_size}}.</p>
+<pre tabindex="0"><code>curl -LO {{repo}}/releases/download/{{tag}}/rattle-x86_64-linux.tar.gz
+tar xzf rattle-x86_64-linux.tar.gz
+export PATH="$PWD/rattle-x86_64-linux:$PATH"
+cargo-rattle new hello
+cd hello
+cargo-rattle run</code></pre>
+<p>This compiles the program and starts it. It proves nothing yet, and says so. <a href="{{repo}}/blob/{{tag}}/rattle/docs/FIRST-PROOF.md">Your first proof</a> takes about fifteen minutes from here.</p>
+</div>
+</section>
+
+<section>
+<h2>Windows</h2>
+<div class="body">
+<p>For x86-64, in PowerShell. The download is {{windows_size}}. Programs compile and run on Windows, but nothing can be proved there yet.</p>
+<pre tabindex="0"><code>curl.exe -LO {{repo}}/releases/download/{{tag}}/rattle-x86_64-windows.zip
+Expand-Archive rattle-x86_64-windows.zip -DestinationPath .
+cd rattle-x86_64-windows
+.\build.cmd hello.rt hello.exe
+.\hello.exe</code></pre>
+<p>The programs aren’t signed, so Windows may warn you. Choose “More info”, then “Run anyway”.</p>
+</div>
+</section>
+
+<section>
+<h2>Mac</h2>
+<div class="body">
+<p>There is no download for the Mac yet. It is being built inside this project, and <a href="{{repo}}/issues/192">issue 192</a> looks for maintainers. The proof checker AnTT already <a href="{{repo}}/blob/main/antt/docs/building-on-macos.md">runs on Apple silicon</a>, and the compiler runs there in a Linux VM.</p>
+</div>
+</section>
+
+<section>
+<h2>Check the download</h2>
+<div class="body">
+<p>Each release has a file <a href="{{repo}}/releases/download/{{tag}}/SHA256SUMS">SHA256SUMS</a>. Put it beside the archive.</p>
+<pre tabindex="0"><code>sha256sum --check --ignore-missing SHA256SUMS</code></pre>
+<p>Nothing is signed. The checksums show that you have the file that was published, not who made it.</p>
+</div>
+</section>

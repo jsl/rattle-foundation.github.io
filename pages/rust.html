@@ -1,0 +1,45 @@
+title: Rattle and Rust: what is the same, what is different
+description: Rattle has Rust’s ownership, borrowing, traits and generics. It asks for a proof where Rust checks at run time, and types aren’t dropped unless you say so.
+
+<div class="opening">
+<h1>Rattle and Rust</h1>
+<p class="lede">If you know Rust, you can read Rattle. Values have one owner and are lent with <code>&amp;</code> and <code>&amp;mut</code>, and there are structs, enums, pattern matching, generics, traits, closures and <code>async</code>. The main difference: where Rust checks something while the program runs, or trusts you in an <code>unsafe</code> block, Rattle asks for a proof.</p>
+</div>
+
+<section>
+<h2>What is different</h2>
+<div class="body">
+<div class="scroll" tabindex="0">
+<table>
+<thead><tr><th scope="col">You write</th><th scope="col">Rust</th><th scope="col">Rattle</th></tr></thead>
+<tbody>
+<tr><td><code>a + b</code></td><td>panics on overflow in a debug build, wraps in a release build</td><td>you prove that it can’t overflow</td></tr>
+<tr><td><code>v[i]</code></td><td>panics if <code>i</code> is out of bounds</td><td>you prove that <code>i</code> is in bounds</td></tr>
+<tr><td><code>n as u8</code></td><td>keeps the low 8 bits</td><td>you prove that the number fits</td></tr>
+<tr><td><code>unsafe { … }</code></td><td>you promise that it is right</td><td>you prove that it is right</td></tr>
+<tr><td><code>struct S { … }</code></td><td>is dropped at the end of its scope</td><td>has to be used up, unless it has <code>#[derive(Drop)]</code></td></tr>
+<tr><td><code>println!(…)</code></td><td>works anywhere</td><td>needs <code>#[unconfined]</code> on the function</td></tr>
+</tbody>
+</table>
+</div>
+<p>Many of these proofs are found for you by a tactic, as in <a href="/">the example on the first page</a>. Code with raw pointers needs a proof by hand, which is much more work.</p>
+</div>
+</section>
+
+<section>
+<h2>Can I use my Rust code?</h2>
+<div class="body">
+<p>Often, as a start. Rattle has a dialect for ordinary Rust: a <code>.rs</code> file needs no contracts, and overflow and a bad index panic as you are used to. Rattle then proves that the code is safe. It can still panic or give a wrong answer, until you add contracts. The language and its standard library are incomplete, and <a href="{{repo}}/blob/main/rattle/tests/dialect/README.md">the dialect’s page</a> says where it isn’t Rust.</p>
+</div>
+</section>
+
+<section>
+<h2>Read more</h2>
+<div class="body">
+<ul>
+<li><a href="{{repo}}/blob/main/rattle/docs/GUIDE.md">The guide</a>, for people who know Rust</li>
+<li><a href="{{repo}}/tree/main/rattle/docs/language">The language reference</a>, construct by construct</li>
+<li><a href="{{repo}}/blob/main/antt/docs/first-proof.md">Your first proof in AnTT</a>, the language of the proofs</li>
+</ul>
+</div>
+</section>
