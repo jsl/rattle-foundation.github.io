@@ -27,3 +27,12 @@ python -m http.server --directory out
 Every number and every compiler output on the pages has to come from a real run or from the repository. Pull requests are welcome, a typo included.
 
 The text and code are under [Apache 2.0](LICENSE), the fonts under the [SIL Open Font License](static/fonts/LICENSE.txt).
+
+## Open a proof in the editor
+
+Append `#proof=` and the result of `encodeURIComponent(source)` to `/check/`.
+For example, a link to [a small proof with a hole](https://rattle-foundation.github.io/check/#proof=id%20%3A%20%28A%20%3A%20Type%200%29%20%E2%86%92%20A%20%E2%86%92%20A%0Aid%20A%20x%20%3D%20%3Fgoal) fills the editor. Only Check starts the checker.
+The fragment stays in the browser. Anyone with the link can read the proof,
+and the browser may save it in history. Keep the encoded fragment within
+8,000 characters including the hash. Extra fields such as Rattle Shed's
+`&lesson=` are ignored.

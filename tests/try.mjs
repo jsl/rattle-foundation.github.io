@@ -34,11 +34,12 @@ const failures = [];
 const ok = (cond, what) => { console.log(`${cond ? "ok  " : "FAIL"} ${what}`); if (!cond) failures.push(what); };
 const browser = await playwright[which].launch();
 
-async function open(setup) {
+async function open(setup, hash = "") {
   const context = await browser.newContext();
   const page = await context.newPage();
+  page.on("pageerror", error => ok(false, error.message));
   if (setup) await setup(page);
-  await page.goto(`${base}/check/`);
+  await page.goto(`${base}/check/${hash}`);
   return page;
 }
 const shown = (page) => page.evaluate(() => {
@@ -47,6 +48,30 @@ const shown = (page) => page.evaluate(() => {
 });
 async function put(page, text) { await page.evaluate((t) => { document.getElementById("source").value = t; }, text); }
 async function waitVerdict(page, ms = 180000) { await page.waitForFunction(() => !document.getElementById("verdict").hidden, null, { timeout: ms }); return shown(page); }
+
+// A fragment is editor input only. Even a closing textarea tag must remain text.
+{
+  const text = right + "-- </textarea><img id=intruder src=/leak> + % &lesson= # ℕ";
+  const requests = [];
+  const page = await open(p => p.on("request", r => requests.push(r.url())),
+    "#proof=" + encodeURIComponent(text) + "&lesson=lesson07.html");
+  const value = () => page.inputValue("#source");
+  ok(await value() === text && !await page.locator("#intruder").count(), "shared proof stays literal");
+  ok(!requests.some(url => /intruder|leak|worker[.]js|[.]gz/.test(url)), "no proof or checker request on load");
+  ok(await shown(page) === null, "no verdict on load");
+  await page.click("#check");
+  ok(await waitVerdict(page) === "Accepted.", "explicit check of shared proof");
+  for (const fragment of ["%FF", "x".repeat(8000), ""]) {
+    await page.evaluate(hash => { location.hash = "#proof=" + hash; }, fragment);
+    await page.waitForFunction(() => document.getElementById("source").value === "");
+    ok(await shown(page) === null, "invalid link clears stale verdict");
+    await page.click('[data-example="right"]');
+  }
+  await page.evaluate(() => { location.hash = "#proof=a+b"; });
+  await page.waitForFunction(() => document.getElementById("source").value === "a+b");
+  ok(await shown(page) === null, "literal plus survives a same-page link");
+  await page.context().close();
+}
 
 // 1. the two answers, and a right one after a wrong one
 {
