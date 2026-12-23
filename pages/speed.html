@@ -3,76 +3,77 @@ description: Rattle against Rust on eight programs: how long a build takes, how 
 
 <div class="opening">
 <h1>How fast is Rattle compared to Rust?</h1>
-<p class="lede">Built without optimization, Rattle compiles about 5 times faster than <code>cargo build</code> (44 ms against 230 ms for a typical program here). Built with <code>-O3</code>, it takes about as long as <code>cargo build --release</code> on the wall clock (1.04 times), and 2.5 times the CPU time. The optimized programs take 0.53 to 2.2 times as long as Rust that does the same work: faster on 1 of 8, level on 4, slower on 3 (<code>matmul</code> takes 2.2 times as long). The files are about 1.8 times smaller. A proof takes 5 seconds for a small program on 4 processors.</p>
+<p class="lede">Compiling without optimization is about 5 times faster than <code>cargo build</code>; with <code>-O3</code> it takes as long as <code>cargo build --release</code>, but 2.5 times the CPU time. Running the optimized program, Rattle is level with Rust on 4 of 8 programs, faster on 1, and slower on 3, by up to 2.2 times (<code>matmul</code>). Proving a small program takes 5 seconds on 4 processors.</p>
 <p>I measured eight programs that are the same file for both compilers. Where Rattle loses, the table says so in the same type: <code>matmul</code> (2.2 times as long), <code>sha256</code> (1.23 times as long), <code>nbody</code> (1.10 times as long). The numbers are for Rattle preview 2, measured on a cloud server; how, and what I did not measure, is below.</p>
 </div>
 
 <div class="part">
 <h2>Running the program</h2>
 <div class="body">
-<p>Seconds for the whole program, median of 5 runs, so the file is read and the result printed as well. “Rust, same work” is what Rattle’s Rust dialect does: overflow panics, a panic stops the program, and the processor is x86-64-v3 (AVX2). The last column is Rattle’s time divided by that one.</p>
+<p>Seconds for the whole program, median of 5 runs, so the file is read and the result printed as well. “Rust, same work” is what Rattle’s Rust dialect does: overflow panics, a panic stops the program, and the processor is x86-64-v3 (AVX2). The second column is Rattle’s time divided by the “same work” column.</p>
 <svg viewBox="0 0 440 322" role="img" aria-labelledby="speed-desc" class="chart">
 <desc id="speed-desc">Rattle’s run time divided by Rust’s, per program: binary_trees 0.53; wordcount 0.92; numbers 0.94; sieve 0.99; sort 1.00; nbody 1.10; sha256 1.23; matmul 2.2. Left of 1 Rattle is faster. The table below has the times.</desc>
-<line x1="104.0" x2="104.0" y1="22" y2="278" class="axis"/>
-<text x="104.0" y="300" text-anchor="middle" class="tick">0.5</text>
-<line x1="177.6" x2="177.6" y1="22" y2="278" class="axis"/>
-<text x="177.6" y="300" text-anchor="middle" class="tick">0.75</text>
-<line x1="229.8" x2="229.8" y1="22" y2="278" class="axis one"/>
-<text x="229.8" y="300" text-anchor="middle" class="tick">1</text>
-<line x1="303.3" x2="303.3" y1="22" y2="278" class="axis"/>
-<text x="303.3" y="300" text-anchor="middle" class="tick">1.5</text>
-<line x1="355.5" x2="355.5" y1="22" y2="278" class="axis"/>
-<text x="355.5" y="300" text-anchor="middle" class="tick">2</text>
-<line x1="396.0" x2="396.0" y1="22" y2="278" class="axis"/>
-<text x="396.0" y="300" text-anchor="middle" class="tick">2.5</text>
-<text x="104" y="318" class="label">Rattle faster</text>
-<text x="396.0" y="318" text-anchor="end" class="label">Rattle slower</text>
-<text x="90" y="34" text-anchor="end" class="name">binary_trees</text>
-<line x1="229.8" x2="114.3" y1="30" y2="30" class="stem"/>
-<circle cx="114.3" cy="30" r="6" class="dot"/>
-<text x="102.3" y="34" text-anchor="end" class="value">0.53</text>
-<text x="90" y="66" text-anchor="end" class="name">wordcount</text>
-<line x1="229.8" x2="215.1" y1="62" y2="62" class="stem"/>
-<circle cx="215.1" cy="62" r="6" class="dot"/>
-<text x="203.1" y="66" text-anchor="end" class="value">0.92</text>
-<text x="90" y="98" text-anchor="end" class="name">numbers</text>
-<line x1="229.8" x2="218.6" y1="94" y2="94" class="stem"/>
-<circle cx="218.6" cy="94" r="6" class="dot"/>
-<text x="206.6" y="98" text-anchor="end" class="value">0.94</text>
-<text x="90" y="130" text-anchor="end" class="name">sieve</text>
-<line x1="229.8" x2="227.3" y1="126" y2="126" class="stem"/>
-<circle cx="227.3" cy="126" r="6" class="dot"/>
-<text x="215.3" y="130" text-anchor="end" class="value">0.99</text>
-<text x="90" y="162" text-anchor="end" class="name">sort</text>
-<line x1="229.8" x2="229.4" y1="158" y2="158" class="stem"/>
-<circle cx="229.4" cy="158" r="6" class="dot"/>
-<text x="217.4" y="162" text-anchor="end" class="value">1.00</text>
-<text x="90" y="194" text-anchor="end" class="name">nbody</text>
-<line x1="229.8" x2="246.4" y1="190" y2="190" class="stem"/>
-<circle cx="246.4" cy="190" r="6" class="dot slow"/>
-<text x="258.4" y="194" text-anchor="start" class="value">1.10</text>
-<text x="90" y="226" text-anchor="end" class="name">sha256</text>
-<line x1="229.8" x2="267.8" y1="222" y2="222" class="stem"/>
-<circle cx="267.8" cy="222" r="6" class="dot slow"/>
-<text x="279.8" y="226" text-anchor="start" class="value">1.23</text>
-<text x="90" y="258" text-anchor="end" class="name">matmul</text>
-<line x1="229.8" x2="373.7" y1="254" y2="254" class="stem"/>
-<circle cx="373.7" cy="254" r="6" class="dot slow"/>
-<text x="385.7" y="258" text-anchor="start" class="value">2.2</text>
+<line x1="129.0" x2="129.0" y1="22" y2="278" class="axis"/>
+<text x="129.0" y="300" text-anchor="middle" class="tick">0.5</text>
+<line x1="194.3" x2="194.3" y1="22" y2="278" class="axis"/>
+<text x="194.3" y="300" text-anchor="middle" class="tick">0.75</text>
+<line x1="240.6" x2="240.6" y1="22" y2="278" class="axis one"/>
+<text x="240.6" y="300" text-anchor="middle" class="tick">1</text>
+<line x1="305.8" x2="305.8" y1="22" y2="278" class="axis"/>
+<text x="305.8" y="300" text-anchor="middle" class="tick">1.5</text>
+<line x1="352.1" x2="352.1" y1="22" y2="278" class="axis"/>
+<text x="352.1" y="300" text-anchor="middle" class="tick">2</text>
+<line x1="388.0" x2="388.0" y1="22" y2="278" class="axis"/>
+<text x="388.0" y="300" text-anchor="middle" class="tick">2.5</text>
+<text x="112" y="318" class="label">Rattle faster</text>
+<text x="388" y="318" text-anchor="end" class="label">Rattle slower</text>
+<text x="440" y="14" text-anchor="end" class="label">÷</text>
+<text x="98" y="34" text-anchor="end" class="name">binary_trees</text>
+<line x1="240.6" x2="138.2" y1="30" y2="30" class="stem"/>
+<circle cx="138.2" cy="30" r="6" class="dot"/>
+<text x="440" y="34" text-anchor="end" class="value">0.53</text>
+<text x="98" y="66" text-anchor="end" class="name">wordcount</text>
+<line x1="240.6" x2="227.6" y1="62" y2="62" class="stem"/>
+<circle cx="227.6" cy="62" r="6" class="dot"/>
+<text x="440" y="66" text-anchor="end" class="value">0.92</text>
+<text x="98" y="98" text-anchor="end" class="name">numbers</text>
+<line x1="240.6" x2="230.7" y1="94" y2="94" class="stem"/>
+<circle cx="230.7" cy="94" r="6" class="dot"/>
+<text x="440" y="98" text-anchor="end" class="value">0.94</text>
+<text x="98" y="130" text-anchor="end" class="name">sieve</text>
+<line x1="240.6" x2="238.3" y1="126" y2="126" class="stem"/>
+<circle cx="238.3" cy="126" r="6" class="dot"/>
+<text x="440" y="130" text-anchor="end" class="value">0.99</text>
+<text x="98" y="162" text-anchor="end" class="name">sort</text>
+<line x1="240.6" x2="240.3" y1="158" y2="158" class="stem"/>
+<circle cx="240.3" cy="158" r="6" class="dot"/>
+<text x="440" y="162" text-anchor="end" class="value">1.00</text>
+<text x="98" y="194" text-anchor="end" class="name">nbody</text>
+<line x1="240.6" x2="255.3" y1="190" y2="190" class="stem"/>
+<circle cx="255.3" cy="190" r="6" class="dot slow"/>
+<text x="440" y="194" text-anchor="end" class="value">1.10</text>
+<text x="98" y="226" text-anchor="end" class="name">sha256</text>
+<line x1="240.6" x2="274.3" y1="222" y2="222" class="stem"/>
+<circle cx="274.3" cy="222" r="6" class="dot slow"/>
+<text x="440" y="226" text-anchor="end" class="value">1.23</text>
+<text x="98" y="258" text-anchor="end" class="name">matmul</text>
+<line x1="240.6" x2="368.2" y1="254" y2="254" class="stem"/>
+<circle cx="368.2" cy="254" r="6" class="dot slow"/>
+<text x="440" y="258" text-anchor="end" class="value">2.2</text>
 </svg>
-<p class="chart-key">Hollow: Rattle is level or faster. Filled: slower. The numbers are the table’s last column.</p>
+<p class="chart-key">Hollow: Rattle is level or faster. Filled: slower. The numbers are the table’s second column.</p>
 <div class="scroll" tabindex="0">
 <table>
-<thead><tr><th scope="col">Program</th><th scope="col">Rust, default</th><th scope="col">Rust, same work</th><th scope="col">Rust, same work, LTO</th><th scope="col">Rattle, -O3</th><th scope="col">Rattle ÷ Rust</th></tr></thead>
+<thead><tr><th scope="col">Program</th><th scope="col">Rattle ÷ Rust</th><th scope="col">Rust, default</th><th scope="col">Rust, same work</th><th scope="col">Rust, same work, LTO</th><th scope="col">Rattle, -O3</th></tr></thead>
 <tbody>
-<tr><th scope="row"><code>binary_trees</code></th><td>0.77</td><td>0.711</td><td>0.627</td><td>0.376</td><td><b>0.53</b></td></tr>
-<tr><th scope="row"><code>wordcount</code></th><td>0.282</td><td>0.253</td><td>0.316</td><td>0.233</td><td><b>0.92</b></td></tr>
-<tr><th scope="row"><code>numbers</code></th><td>0.155</td><td>0.156</td><td>0.137</td><td>0.146</td><td><b>0.94</b></td></tr>
-<tr><th scope="row"><code>sieve</code></th><td>0.987</td><td>1.123</td><td>1.053</td><td>1.108</td><td><b>0.99</b></td></tr>
-<tr><th scope="row"><code>sort</code></th><td>0.3</td><td>0.312</td><td>0.3</td><td>0.311</td><td><b>1.00</b></td></tr>
-<tr><th scope="row"><code>nbody</code></th><td>0.45</td><td>0.431</td><td>0.413</td><td>0.472</td><td><b>1.10</b></td></tr>
-<tr><th scope="row"><code>sha256</code></th><td>0.301</td><td>0.257</td><td>0.261</td><td>0.317</td><td><b>1.23</b></td></tr>
-<tr><th scope="row"><code>matmul</code></th><td>0.112</td><td>0.067</td><td>0.072</td><td>0.149</td><td><b>2.2</b></td></tr>
+<tr><th scope="row"><code>binary_trees</code></th><td><b>0.53</b></td><td>0.77</td><td>0.711</td><td>0.627</td><td>0.376</td></tr>
+<tr><th scope="row"><code>wordcount</code></th><td><b>0.92</b></td><td>0.282</td><td>0.253</td><td>0.316</td><td>0.233</td></tr>
+<tr><th scope="row"><code>numbers</code></th><td><b>0.94</b></td><td>0.155</td><td>0.156</td><td>0.137</td><td>0.146</td></tr>
+<tr><th scope="row"><code>sieve</code></th><td><b>0.99</b></td><td>0.987</td><td>1.123</td><td>1.053</td><td>1.108</td></tr>
+<tr><th scope="row"><code>sort</code></th><td><b>1.00</b></td><td>0.3</td><td>0.312</td><td>0.3</td><td>0.311</td></tr>
+<tr><th scope="row"><code>nbody</code></th><td><b>1.10</b></td><td>0.45</td><td>0.431</td><td>0.413</td><td>0.472</td></tr>
+<tr><th scope="row"><code>sha256</code></th><td><b>1.23</b></td><td>0.301</td><td>0.257</td><td>0.261</td><td>0.317</td></tr>
+<tr><th scope="row"><code>matmul</code></th><td><b>2.2</b></td><td>0.112</td><td>0.067</td><td>0.072</td><td>0.149</td></tr>
 </tbody>
 </table>
 </div>
@@ -94,18 +95,20 @@ description: Rattle against Rust on eight programs: how long a build takes, how 
 <div class="part">
 <h2>What the allocator and the hash function do</h2>
 <div class="body">
-<p><code>binary_trees</code> allocates millions of small boxes, and <code>wordcount</code> allocates a string for each word and hashes it. Both depend on the allocator more than on the compiler. Rust uses the C library’s allocator, Rattle has its own. So I built the same Rust source with mimalloc, an allocator of the same kind, and for <code>wordcount</code> also with a hash function that I wrote into the file, so that both sides run the same code.</p>
+<p><code>binary_trees</code> allocates millions of small boxes, and <code>wordcount</code> allocates a string for each word and hashes it. Both depend on the allocator more than on the compiler. Rust uses the C library’s allocator, Rattle has its own. So I built the same Rust source with mimalloc, an allocator of the same kind, and for <code>wordcount</code> also with two hash functions that I wrote into the file, so that both sides compile the same hashing code.</p>
 <div class="scroll" tabindex="0">
 <table>
 <thead><tr><th scope="col">Program</th><th scope="col">Rust, C library allocator</th><th scope="col">Rust, mimalloc</th><th scope="col">Rattle</th></tr></thead>
 <tbody>
 <tr><th scope="row"><code>binary_trees</code></th><td>0.773</td><td>0.408</td><td>0.399</td></tr>
-<tr><th scope="row"><code>wordcount</code></th><td>0.248</td><td>0.182</td><td>0.163</td></tr>
-<tr><th scope="row"><code>wordcount</code> with my own hash function</th><td>0.194</td><td>0.137</td><td>0.199</td></tr>
+<tr><th scope="row"><code>wordcount</code> with each library’s own hash function</th><td>0.134</td><td>0.111</td><td>0.102</td></tr>
+<tr><th scope="row"><code>wordcount</code> with SipHash-1-3 written in the file</th><td>0.12</td><td>0.097</td><td>0.126</td></tr>
+<tr><th scope="row"><code>wordcount</code> with a multiplying hash written in the file</th><td>0.111</td><td>0.085</td><td>0.108</td></tr>
 </tbody>
 </table>
 </div>
-<p><code>binary_trees</code>: with mimalloc Rust needs 53% of the time it needs with the C library’s allocator, and Rattle needs 0.98 times what Rust with mimalloc needs. The allocator is the difference, not the compiler. <code>wordcount</code>: the allocator accounts for 78% of Rattle’s lead on Rust’s default. With a hash function that I wrote into the file, so that both sides run the same code, and mimalloc, Rattle needs 1.45 times as long as Rust: here Rattle is behind. With the standard hash function Rattle is ahead, and I have not found out why its version of that is faster.</p>
+<p><code>binary_trees</code>: with mimalloc Rust needs 53% of the time it needs with the C library’s allocator, and Rattle needs 0.98 times what Rust with mimalloc needs. The allocator is the difference, not the compiler.</p>
+<p><code>wordcount</code>: the hash function of both standard libraries is SipHash-1-3 with a random key for each map (I read Rattle’s source), so the two are equally hard to attack with colliding keys that someone picked on purpose, and nothing is given up for speed. The allocator accounts for 72% of Rattle’s lead over Rust’s default. Against Rust with mimalloc, Rattle needs 0.92 times as long with the libraries’ own hash functions, 1.30 times with SipHash-1-3 written in the file and 1.26 times with a multiplying hash written in the file. So when both compile the same hashing code, Rust’s compiler makes the faster loop. Rattle’s lead with its own library therefore comes from the library’s hashing code, or from how the library and the program are compiled together, and not from better code generation in general. In a profile of the Rust program the library’s hash functions are separate calls and take about a quarter of the time; in Rattle’s profile they do not show up on their own. I did not find out which of the two it is.</p>
 </div>
 </div>
 
@@ -190,7 +193,7 @@ description: Rattle against Rust on eight programs: how long a build takes, how 
 <li>Rattle 0.1.0-preview.2, the downloadable package, <code>rattle build --unproved</code> and with <code>-O3</code>. Nothing is proved in a timed build; the proof is timed on its own.</li>
 <li>AMD EPYC 9B45, a virtual machine of a cloud server, in a container that could use 4 processors, Linux 7.0.0. The processors were shared with other work when the numbers were taken, so I give CPU time beside the wall clock.</li>
 </ul>
-<p>This machine does not let me read the processor’s instruction counter, so there are no instruction counts. Spread is the way to see how steady a number is.</p>
+<p>This machine does not let me read the processor’s instruction counter, so there are no instruction counts, only time. The spread is the way to see how steady a number is.</p>
 </div>
 </div>
 
@@ -200,6 +203,7 @@ description: Rattle against Rust on eight programs: how long a build takes, how 
 <ul>
 <li>Large programs. Eight programs of 20 to 100 lines each are not a compiler’s test suite, and a build of a big crate may not behave like these.</li>
 <li>Rust’s incremental builds, and Rattle’s. All builds here are cold.</li>
+<li>A program that makes many small hash maps. Rattle asks the operating system for the random keys each time a map is made; Rust asks once for each thread.</li>
 <li>Other processors, other operating systems, and more than one thread. Rattle’s package needs AVX2.</li>
 <li>Proofs of larger programs. The programs above have a few dozen lines, and the verdict on them says only that they are safe. The two functions with contracts are small.</li>
 <li>Programs written for speed in either language, or with inline assembly, and the ray tracer and zlib examples of the repository, which have their own benchmarks.</li>
