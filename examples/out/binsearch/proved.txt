@@ -1,11 +1,11 @@
     Checking the proof kit of /pkg/rattle-x86_64-linux
      Proving binsearch v0.1.0 (.)
      Proving the program `binsearch` as a whole
-      Proved `binsearch` (5 steps, 6.1s)
+      Proved `binsearch` (5 steps, 4.6s)
         Made the proved program target/prove/bin/binsearch
 note: this rests on this compiler's own checker, which is not itself verified, and on the logic and the standard library's proofs, which are taken from the proof kit, which was checked when it was made. It says that the code meets its contracts (specs/), and nothing about whether they say enough: read them.
 exit 0
-seconds 9.1
+seconds 7.0
 ---run
 Some(4)
 None

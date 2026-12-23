@@ -1,11 +1,11 @@
     Checking the proof kit of /pkg/rattle-x86_64-linux
      Proving inbounds v0.1.0 (.)
      Proving the program `inbounds` as a whole
-      Proved `inbounds` (5 steps, 6.8s)
+      Proved `inbounds` (5 steps, 5.8s)
         Made the proved program target/prove/bin/inbounds
 note: this rests on this compiler's own checker, which is not itself verified, and on the logic and the standard library's proofs, which are taken from the proof kit, which was checked when it was made. It says that the code meets its contracts (specs/), and nothing about whether they say enough: read them.
 exit 0
-seconds 9.3
+seconds 10.6
 ---run
 Some(15)
 None

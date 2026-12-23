@@ -59,4 +59,4 @@ error: `sort` has goals that its tactic doesn't prove
 found 1 error
 error: the theorem of `sorting` failed, so nothing is proved
 exit 101
-seconds 7.5
+seconds 4.8

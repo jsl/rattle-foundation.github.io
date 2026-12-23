@@ -33,4 +33,4 @@ error: `larger` has goals that its tactic doesn't prove
 found 1 error
 error: the theorem of `larger` failed, so nothing is proved
 exit 101
-seconds 5.7
+seconds 4.6

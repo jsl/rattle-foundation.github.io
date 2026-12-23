@@ -121,9 +121,8 @@ pre b { font-weight: 500; }
 .pair h3 { font-size: 1.0625rem; font-weight: 600; margin-block-end: .75rem; }
 .refused h3, .refused .result { color: var(--warning); }
 .proved h3, .proved .result { color: var(--proved); }
-.changed { display: block; margin-inline: -1rem; padding-inline: 1rem; }
-.refused .changed { background: var(--warning-line); }
-.proved .changed { background: var(--proved-line); }
+.refused pre { --mark: var(--warning-line); }
+.proved pre { --mark: var(--proved-line); }
 .result { font-family: Title, Georgia, serif; font-weight: 700; font-size: 1.75rem; line-height: 1.2; margin-block-start: 1.5rem; }
 .result + p { margin-block-start: .5rem; max-width: 27rem; text-wrap: pretty; }
 details { margin-block-start: .75rem; }

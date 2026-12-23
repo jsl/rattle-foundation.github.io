@@ -10,6 +10,7 @@ import difflib, html, pathlib, re
 
 ROOT = pathlib.Path(__file__).parent
 DIR = ROOT / "examples"
+PACKAGE = "Preview 2"  # the compiler package that run.sh proved the programs with; the outputs on the pages are from it
 
 
 def names():
@@ -43,17 +44,42 @@ def contract_lines(lines):
     return bold
 
 
-def code(text, changed=()):
-    """A listing. The lines of a contract are bold, and the lines in `changed` have the colour of the change."""
-    lines, rows = [], text.rstrip("\n").split("\n")
+def code(text):
+    """A listing as plain text. The contract lines are bold, in one run, so that a copy has the same line breaks as the file."""
+    rows = text.rstrip("\n").split("\n")
     bold = contract_lines(rows)
-    for i, line in enumerate(rows):
-        shown = esc(line)
-        if i in bold:
-            shown = f"<b>{shown}</b>"
-        lines.append(f'<span class="changed">{shown}</span>' if i in changed else shown)
-    out = "\n".join(lines)
-    return re.sub(r"</span>\n", "</span>", out)  # a block already ends its line
+    out, run = [], []
+    for i, line in enumerate(rows + [None]):
+        if line is not None and i in bold:
+            run.append(esc(line))
+            continue
+        if run:
+            out.append("<b>" + "\n".join(run) + "</b>")
+            run = []
+        if line is not None:
+            out.append(esc(line))
+    return "\n".join(out).replace("</b>\n", "</b>\n")
+
+
+def block(text, changed=(), label=None):
+    """A `pre` with a listing. The lines in `changed` get the colour of the change as a background behind the text, in a gradient
+    at the height of their line, so that they are plain lines of text and nothing in the markup splits them."""
+    rows = text.rstrip("\n").split("\n")
+    marks, i = [], 0
+    while i < len(rows):
+        if i in changed:
+            j = i
+            while j + 1 in changed:
+                j += 1
+            marks.append((i, j - i + 1))
+            i = j
+        i += 1
+    style = ""
+    if marks:
+        style = ' style="background-image: ' + ", ".join("linear-gradient(var(--mark), var(--mark))" for _ in marks) \
+            + "; background-repeat: no-repeat; background-size: " + ", ".join(f"100% {n}lh" for _, n in marks) \
+            + "; background-position: " + ", ".join(f"0 calc(.875rem + {s}lh)" for s, _ in marks) + '"'
+    return f'<pre tabindex="0"{style}><code>{code(text)}</code></pre>'
 
 
 def function(text, name, docs=False):
@@ -130,24 +156,24 @@ def pair(name, meta):
     return f"""<div class="pair">
 <div class="refused">
 <h3>Refused</h3>
-<pre tabindex="0"><code>{code(bad, changed_lines(bad, good))}</code></pre>
+{block(bad, changed_lines(bad, good))}
 <p class="result">{meta["refused"]}</p>
 <p>{meta["refused_text"]}</p>
 <details>
 <summary>What it prints</summary>
 <pre class="answer"><code>{refused_answer}</code></pre>
-<p class="source">From <code>cargo-rattle prove</code> in {{{{release}}}}. Three dots stand for lines left out.</p>
+<p class="source">From <code>cargo-rattle prove</code> in {PACKAGE}. Three dots stand for lines left out.</p>
 </details>
 </div>
 <div class="proved">
 <h3>Proved</h3>
-<pre tabindex="0"><code>{code(good, changed_lines(good, bad))}</code></pre>
+{block(good, changed_lines(good, bad))}
 <p class="result">{meta["proved"]}</p>
 <p>{meta["proved_text"]} The proof took {steps[2]} seconds.</p>
 <details>
 <summary>What it prints</summary>
 <pre class="answer"><code>{esc(proved_lines(good_out)).replace("Proved", "<b>Proved", 1).replace(chr(10) + "        Made", "</b>" + chr(10) + "        Made", 1)}</code></pre>
-<p class="source">From <code>cargo-rattle prove</code> in {{{{release}}}}, without the note at its end.</p>
+<p class="source">From <code>cargo-rattle prove</code> in {PACKAGE}, without the note at its end.</p>
 </details>
 </div>
 </div>"""
@@ -164,12 +190,34 @@ def program(name, meta):
         shown = "\n\n".join(function(text, fn.strip(), True) for fn in meta.get("show", meta["function"]).split(","))
     if ghosts:
         shown = "\n".join(ghosts) + "\n\n" + shown
-    whole = f'\n<details>\n<summary>The whole file, with <code>main</code></summary>\n<pre tabindex="0"><code>{code(text)}</code></pre>\n</details>'
-    return f'<p class="file"><code>src/main.rt</code></p>\n<pre tabindex="0"><code>{code(shown)}</code></pre>' + whole
+    whole = f'\n<details>\n<summary><code>src/main.rt</code>, the whole file with <code>main</code></summary>\n<p class="file"><code>src/main.rt</code></p>\n{block(text)}\n</details>'
+    label = "Part of" if meta.get("show") != "*" else "The first part of"
+    return f'<p class="file">{label} <code>src/main.rt</code>, without <code>main</code></p>\n{block(shown)}' + whole
 
 
 def listing(name, path):
-    return f'<p class="file"><code>{path}</code></p>\n<pre tabindex="0"><code>{code(read(name, path))}</code></pre>'
+    return f'<p class="file"><code>{path}</code></p>\n{block(read(name, path))}'
+
+
+def make_step(name):
+    """The commands that make the package, and where each file of the page goes. Only what is true of this package."""
+    pkg = DIR / name
+    files = sorted(str(f.relative_to(pkg)).replace("\\", "/") for d in ("src", "specs", "proofs") if (pkg / d).is_dir() for f in (pkg / d).rglob("*") if f.is_file())
+    default_lib = (DIR / "overflow" / "proofs" / "Lib.antt").read_text(encoding="utf-8")
+    own = [f for f in files if not (f == "proofs/Lib.antt" and read(name, f) == default_lib)]
+    commands = [f"cargo-rattle new {name}", f"cd {name}"] + (["mkdir specs"] if "specs/Lib.antt" in files else [])
+    refers = any(f"Rattle.{name}." in read(name, f) for f in files)
+    names_ = [f"<code>{f}</code>" for f in own]
+    listed = names_[0] if len(names_) == 1 else ", ".join(names_[:-1]) + " and " + names_[-1]
+    ref = next((m[0].rstrip(".") for f in files for m in [re.search(rf"Rattle\.{name}\.[a-z_.]+", read(name, f))] if m), None)
+    if own == ["src/main.rt"]:
+        text = "Then replace <code>src/main.rt</code> with the whole file that is behind the first listing, since the listing itself stops before <code>main</code>."
+    else:
+        text = f"Then add these files, which are all below: {listed}. For <code>src/main.rt</code>, copy the whole file that is behind the first listing, since the listing itself stops before <code>main</code>."
+    text += f" The package has to be called <code>{name}</code>, because the code says <code>{ref}</code>." if ref else f" Call it <code>{name}</code> to get the output below."
+    if "proofs/Lib.antt" not in own:
+        text += " Leave the <code>proofs/Lib.antt</code> that <code>new</code> wrote as it is."
+    return f'<h2>Make the package</h2>\n<pre class="plain" tabindex="0"><code>{chr(10).join(commands)}</code></pre>\n<p>{text}</p>'
 
 
 def build_body(name, meta, body, position, all_names):
@@ -187,7 +235,11 @@ def build_body(name, meta, body, position, all_names):
     page.append(f"<h1>{meta['title']}</h1>")
     for i, part in enumerate(parts):
         if i % 2 == 0:
-            page.append(part.strip())
+            if i == 0:
+                lede, _, rest = part.strip().partition("</p>")
+                page += [lede + "</p>", make_step(name), rest.strip()]
+            else:
+                page.append(part.strip())
             continue
         if part == "pair":
             flush()
@@ -198,7 +250,7 @@ def build_body(name, meta, body, position, all_names):
             text, _, _, _ = result(name, "proved")
             page.append(f'<pre class="plain" tabindex="0"><code>{esc(proved_lines(text))}</code></pre>')
         elif part == "run":
-            page.append(f'<pre class="plain" tabindex="0"><code>{esc(result(name, "proved")[1])}</code></pre>')
+            page.append(f'<pre class="plain" tabindex="0"><code>cargo-rattle run</code></pre>\n<pre class="plain" tabindex="0"><code>{esc(result(name, "proved")[1])}</code></pre>')
         else:
             page.append(listing(name, part.split(" ", 1)[1]))
     flush()
@@ -233,7 +285,7 @@ def pages():
 <div class="opening">
 <h1>Rattle by example</h1>
 <p class="lede">Twelve small programs, each proved correct by the Rattle compiler for every input, from a function that can’t overflow to an optimizer that can’t change what an expression means. Each page answers one question that people ask about proving code, and shows what the compiler says when the code is wrong.</p>
-<p class="by">Every program is a package that you can copy. With the <a href="/install/">download</a> alone, <code>cargo-rattle prove</code> checks it, and the proof times on these pages are from that command. A proof says that the code keeps its contract. Each page names what the contract leaves out. Every <code>main</code> that prints is marked <code>#[unconfined]</code>, which means that no contract speaks for it.</p>
+<p class="by">Every page begins with the commands that make the program’s package, and then lists its files. With the <a href="/install/">download</a> alone, <code>cargo-rattle prove</code> checks it, and the proof times on these pages are from that command. A proof says that the code keeps its contract. Each page names what the contract leaves out. Every <code>main</code> that prints is marked <code>#[unconfined]</code>, which means that no contract speaks for it.</p>
 </div>
 <ol class="tour">
 {rows}</ol>

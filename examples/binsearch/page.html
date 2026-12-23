@@ -28,6 +28,8 @@ proved_text: The search ends, and each answer is backed by what the loop knows a
 {{code proofs/Invariants.antt}}
 <p>The default tactic proves each turn from this. It leaves one goal open: before the first turn. Nothing is below <code>low</code> then, and nothing lies from <code>high</code> on, because <code>high</code> is the length. That small proof is written by hand.</p>
 {{code proofs/Start.antt}}
+<p><code>proofs/Lib.antt</code> gets one more line, so that the compiler reads the new file.</p>
+{{code proofs/Lib.antt}}
 
 <h2>What the contract doesn’t promise</h2>
 <ul>

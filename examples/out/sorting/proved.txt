@@ -1,11 +1,11 @@
     Checking the proof kit of /pkg/rattle-x86_64-linux
      Proving sorting v0.1.0 (.)
      Proving the program `sorting` as a whole
-      Proved `sorting` (5 steps, 7.4s)
+      Proved `sorting` (5 steps, 4.6s)
         Made the proved program target/prove/bin/sorting
 note: this rests on this compiler's own checker, which is not itself verified, and on the logic and the standard library's proofs, which are taken from the proof kit, which was checked when it was made. It says that the code meets its contracts (specs/), and nothing about whether they say enough: read them.
 exit 0
-seconds 9.7
+seconds 6.9
 ---run
 [1, 2, 5, 5, 6, 9]
 ---status
