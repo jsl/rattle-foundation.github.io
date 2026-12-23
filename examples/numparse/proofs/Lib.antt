@@ -1,0 +1,7 @@
+pub mod Lemmas
+
+from Rattle.core.specs.Lemmas.Auto use auto
+from Rattle.numparse.crate.proofs.Lemmas use too_big
+
+-- The default tactic, with the one lemma that the parser needs.
+pub ruleset default_tactic = (auto, too_big)

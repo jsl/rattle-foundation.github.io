@@ -1,0 +1,8 @@
+pub mod Lemmas
+
+from Rattle.core.specs.Lemmas.Auto use auto
+from Rattle.rle.crate.proofs.Lemmas use add_run, expand_append, grow_run, replicate_step, split_last
+from std.List use append-nil, append_assoc
+
+-- The default tactic, with what it needs to know about lists of runs.
+pub ruleset default_tactic = (auto, append-nil, append_assoc, expand_append, add_run, grow_run, replicate_step, split_last)

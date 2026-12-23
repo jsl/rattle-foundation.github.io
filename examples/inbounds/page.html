@@ -1,0 +1,32 @@
+title: Prove that an array index is always in bounds
+pagetitle: How to prove an array index is always in bounds, in Rattle
+short: An index that is always in bounds
+one: The last element of a slice, with no index out of range.
+description: How to prove that an index never leaves the array: in Rattle each indexing is a goal that the index is below the length, and the compiler refuses code that can’t show it.
+function: last
+pair_title: Break it on purpose
+pair_lede: Take away the check for the empty slice. The index <code>items.len() - 1</code> then has nothing to stand on.
+refused: Nothing says the slice has an element.
+refused_text: The compiler names the goal it can’t prove, <code>in_bounds-items</code>, and the one before it, <code>overflow_sub-len</code>: for an empty slice, <code>len - 1</code> goes below zero.
+proved: Every index is in range.
+proved_text: The test <code>items.len() == 0</code> is what makes the index safe, and the proof uses it.
+
+<p class="lede">To prove that an index is always in bounds, index as you would in Rust and let the compiler ask for the proof. In Rattle, every <code>items[i]</code> is a goal that <code>i</code> is below the length of <code>items</code>, and the program is refused until the goal is proved from the code around it.</p>
+
+<h2>The program</h2>
+<p>A function that gives the last element of a slice, or <code>None</code> when the slice is empty. The contract talks about the list that the slice holds. <code>item_at items.now n</code> is the element at place <code>n</code>, and <code>items.now</code> is the slice as the function sees it. The first clause says: if the length is <code>n + 1</code>, the result is the element at place <code>n</code>, which is the last. The second says that an empty slice gives <code>None</code>.</p>
+{{program}}
+<p>The indexing <code>items[items.len() - 1]</code> sits in the <code>else</code> branch, where the test has shown that the length isn’t zero. The compiler uses that fact to prove that <code>items.len() - 1</code> doesn’t go below zero and is below the length.</p>
+
+{{pair}}
+
+<h2>What the contract doesn’t promise</h2>
+<ul>
+<li>It says nothing about the elements except where the last one sits. It doesn’t say that the function leaves the slice alone, but a function that takes a shared slice <code>&amp;[u32]</code> can’t change it.</li>
+</ul>
+
+<h2>Check it yourself</h2>
+<pre class="plain" tabindex="0"><code>cargo-rattle prove</code></pre>
+{{output}}
+<p>The proved program prints:</p>
+{{run}}

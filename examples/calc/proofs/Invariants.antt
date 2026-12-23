@@ -1,0 +1,15 @@
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+use Rattle.calc.crate.given as given
+from Rattle.calc.specs use size
+
+-- Each call looks at a smaller expression, so the recursion ends.
+abbrev pub Expr-impl-Drop-drop-size {𝓁} : given.Expr-impl-Drop-drop-size-type {𝓁}
+Expr-impl-Drop-drop-size = size
+
+abbrev pub eval-size {𝓁} : given.eval-size-type {𝓁}
+eval-size = λ e. size e.now
+
+abbrev pub simplify-size {𝓁} : given.simplify-size-type {𝓁}
+simplify-size = size

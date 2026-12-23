@@ -1,0 +1,6 @@
+from RattleGenerated.Prelude use List, [], ℕ, ◌+◌, ◌∷◌
+
+-- The sum of a list: 0 for an empty list, else the first number plus the sum of the rest.
+abbrev pub sum_of : List ℕ → ℕ
+sum_of [] = 0
+sum_of (x ∷ rest) = x + sum_of rest

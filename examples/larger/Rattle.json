@@ -1,0 +1,12 @@
+{
+  "name": "larger",
+  "version": "0.1.0",
+  "crates": {
+    "larger": {
+      "path": ".",
+      "deps": [
+        "std"
+      ]
+    }
+  }
+}

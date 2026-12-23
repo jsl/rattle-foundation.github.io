@@ -1,0 +1,30 @@
+ghost { from Rattle.sorting.specs use sorted };
+ghost { from std.List use Perm };
+
+/// Sorts a slice in place, smallest first.
+#[total]
+pub fn sort(xs: &mut [u32])
+    ensures {
+        sorted xs.new
+        × Perm xs.new xs.old
+    }
+{
+    let mut i = 1;
+    while i < xs.len() {
+        let mut j = i;
+        while j > 0 && xs[j - 1] > xs[j] {
+            let held = xs[j - 1];
+            xs[j - 1] = xs[j];
+            xs[j] = held;
+            j -= 1;
+        }
+        i += 1;
+    }
+}
+
+#[unconfined]
+fn main() {
+    let mut items = [5, 2, 9, 1, 5, 6];
+    sort(&mut items);
+    println!("{:?}", items);
+}

@@ -1,0 +1,17 @@
+from RattleGenerated.Prelude use Bool, List, None, Option, Some, ℕ, [], cond, eqb, leb, length, ltb, ◌&&◌, ◌*◌, ◌+◌, ◌-◌, ◌∷◌
+
+-- Reads digit codes (48 is "0", 57 is "9") into a number, given what has been read so far.
+-- Any other code gives None.
+abbrev pub read_digits : ℕ → List ℕ → Option ℕ
+read_digits so_far [] = Some so_far
+read_digits so_far (c ∷ rest) =
+  cond (leb 48 c && leb c 57) (read_digits (so_far * 10 + (c - 48)) rest) None
+
+-- A number counts only if it fits in 32 bits.
+abbrev pub fits : Option ℕ → Option ℕ
+fits None = None
+fits (Some n) = cond (ltb n 4294967296) (Some n) None
+
+-- What the parser accepts: one or more digits, whose number fits in 32 bits.
+abbrev pub accepted : List ℕ → Option ℕ
+accepted text = cond (eqb (length text) 0) None (fits (read_digits 0 text))

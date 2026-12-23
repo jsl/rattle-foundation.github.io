@@ -1,0 +1,21 @@
+ghost { from Rattle.euclid.specs use is_gcd };
+
+/// The greatest common divisor, by Euclid's algorithm.
+#[total]
+pub fn gcd(mut a: u64, mut b: u64) -> u64
+    ensures { is_gcd a b result }
+{
+    while b != 0 {
+        let rest = a % b;
+        a = b;
+        b = rest;
+    }
+    a
+}
+
+#[unconfined]
+fn main() {
+    println!("{}", gcd(48, 18));
+    println!("{}", gcd(17, 5));
+    println!("{}", gcd(0, 9));
+}

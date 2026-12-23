@@ -5,13 +5,15 @@ pages/NAME.html starts with "key: value" lines, then a blank line, then the page
 {{key}} is replaced from site.toml, so a new release changes one file."""
 import hashlib, html, json, pathlib, re, shutil, tomllib
 
+import examples
+
 ROOT = pathlib.Path(__file__).parent
 OUT = ROOT / "out"
 SITE = tomllib.loads((ROOT / "site.toml").read_text(encoding="utf-8"))
 URL = SITE["url"]
 # Browsers keep a file for ten minutes. A changed style gets a new address, so a new page never meets an old style.
 STYLE = "/style.css?" + hashlib.sha256((ROOT / "static/style.css").read_bytes()).hexdigest()[:10]
-NAV = [("/install/", "Install"), ("/proofs/", "Proofs"), ("/rust/", "From Rust"), ("/project/", "Project")]
+NAV = [("/install/", "Install"), ("/proofs/", "Proofs"), ("/examples/", "Examples"), ("/rust/", "From Rust"), ("/project/", "Project")]
 
 
 # The mark of Discord is from simpleicons.org (CC0).
@@ -28,16 +30,20 @@ def fill(text):
 def page(path):
     head, body = path.read_text(encoding="utf-8").split("\n\n", 1)
     meta = dict(line.split(": ", 1) for line in fill(head).splitlines())
+    here = "/" if path.stem == "index" else f"/{path.stem}/"
+    return render(meta, body, here, path.stem == "404")
+
+
+def render(meta, body, here, is404=False):
     if "class=\"page" not in body:
         body = f'<div class="page">\n{body.strip()}\n</div>'
-    here = "/" if path.stem == "index" else f"/{path.stem}/"
     title, about = html.escape(meta["title"]), html.escape(meta["description"])
     links = "".join(f'<li><a href="{to}"{" aria-current=page" if to == here else ""}>{name}</a></li>' for to, name in NAV)
     links += f'<li><a href="{SITE["repo"]}">GitHub</a></li>'
     # The name that Google shows above a result is read from this (developers.google.com/search/docs/appearance/site-names).
     name = {"@context": "https://schema.org", "@type": "WebSite", "name": "Rattle", "alternateName": "Rattle programming language", "url": URL + "/"}
     extra = f'<script type="application/ld+json">{json.dumps(name)}</script>\n' if here == "/" else ""
-    find = '<meta name="robots" content="noindex">' if path.stem == "404" else f'<link rel="canonical" href="{URL}{here}">'
+    find = '<meta name="robots" content="noindex">' if is404 else f'<link rel="canonical" href="{URL}{here}">'
     return here, fill(f"""<!doctype html>
 <html lang="en">
 <head>
@@ -101,6 +107,11 @@ def main():
         folder = OUT / here.strip("/")
         folder.mkdir(exist_ok=True)
         (folder / "index.html").write_text(text, encoding="utf-8", newline="\n")
+        addresses.append(here)
+    for here, meta, body in examples.pages():
+        folder = OUT / here.strip("/")
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / "index.html").write_text(render(meta, body, here)[1], encoding="utf-8", newline="\n")
         addresses.append(here)
     urls = "".join(f"<url><loc>{URL}{it}</loc><lastmod>{SITE['changed']}</lastmod></url>\n" for it in addresses)
     (OUT / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}</urlset>\n', encoding="utf-8", newline="\n")

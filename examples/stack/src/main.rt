@@ -1,0 +1,72 @@
+use std::marker::Model;
+
+/// A stack of at most eight numbers.
+#[derive(Drop)]
+pub struct Stack {
+    cells: [u32; 8],
+    len: usize,
+    ghost fits: { len ≤ 8 },
+}
+
+/// In contracts, a stack is the list of the numbers in it, the top last.
+impl Model for Stack {
+    ghost Value = { List ℕ };
+    ghost Stack = { λ cells len. take len cells };
+}
+
+impl Stack {
+    #[total]
+    pub fn new() -> Stack
+        ensures { result ≡ [] }
+    {
+        Stack { cells: [0; 8], len: 0 }
+    }
+
+    #[total]
+    pub fn push(&mut self, x: u32) -> bool
+        ensures full {
+            length self.old ≡ 8
+            → result ≡ false
+            × self.new ≡ self.old
+        }
+        ensures room {
+            length self.old < 8
+            → result ≡ true
+            × self.new ≡ self.old ++ [ x ]
+        }
+    {
+        if self.len == 8 {
+            false
+        } else {
+            self.cells[self.len] = x;
+            self.len += 1;
+            true
+        }
+    }
+
+    #[total]
+    pub fn pop(&mut self) -> Option<u32>
+        ensures empty { self.old ≡ [] → result ≡ None }
+        ensures some {
+            (v : ℕ) → result ≡ Some v
+            → self.old ≡ self.new ++ [ v ]
+        }
+    {
+        if self.len == 0 {
+            None
+        } else {
+            self.len -= 1;
+            Some(self.cells[self.len])
+        }
+    }
+}
+
+#[unconfined]
+fn main() {
+    let mut stack = Stack::new();
+    stack.push(3);
+    stack.push(5);
+    println!("{:?}", stack.pop());
+    println!("{:?}", stack.pop());
+    println!("{:?}", stack.pop());
+}

@@ -1,0 +1,107 @@
+use std::marker::Model;
+
+#[derive(Drop)]
+#[total]
+pub enum Expr {
+    Num(u32),
+    Add(Box<Expr>, Box<Expr>),
+    Mul(Box<Expr>, Box<Expr>),
+}
+
+impl Model for Expr {
+    ghost Value = { specs.Expr };
+    ghost Num = { specs.num };
+    ghost Add = { specs.add };
+    ghost Mul = { specs.mul };
+}
+
+ghost { from Rattle.calc.specs use eval as value, size };
+
+/// What the expression comes to, with `u32` arithmetic.
+#[total]
+pub fn eval(e: &Expr) -> u32
+    ensures { result ≡ value e.now }
+{
+    match e {
+        Expr::Num(n) => *n,
+        Expr::Add(a, b) => eval(a).wrapping_add(eval(b)),
+        Expr::Mul(a, b) => eval(a).wrapping_mul(eval(b)),
+    }
+}
+
+#[total]
+fn is_num(e: &Expr, k: u32) -> bool
+    ensures { (result ≡ true) ↔ (e.now ≡ specs.num k) }
+{
+    match e {
+        Expr::Num(n) => *n == k,
+        _ => false,
+    }
+}
+
+/// `x + y`, without a 0.
+#[total]
+fn plus(x: Expr, y: Expr) -> Expr
+    ensures {
+        value result ≡ value (specs.add x y)
+    }
+    ensures {
+        size result ≤ size (specs.add x y)
+    }
+{
+    if is_num(&x, 0) {
+        y
+    } else if is_num(&y, 0) {
+        x
+    } else {
+        Expr::Add(Box::new(x), Box::new(y))
+    }
+}
+
+/// `x * y`, without a 1, and 0 if there is a 0.
+#[total]
+fn times(x: Expr, y: Expr) -> Expr
+    ensures {
+        value result ≡ value (specs.mul x y)
+    }
+    ensures {
+        size result ≤ size (specs.mul x y)
+    }
+{
+    if is_num(&x, 0) || is_num(&y, 0) {
+        Expr::Num(0)
+    } else if is_num(&x, 1) {
+        y
+    } else if is_num(&y, 1) {
+        x
+    } else {
+        Expr::Mul(Box::new(x), Box::new(y))
+    }
+}
+
+/// Rewrites an expression without changing what it comes to.
+#[total]
+pub fn simplify(e: Expr) -> Expr
+    ensures { value result ≡ value e }
+    ensures { size result ≤ size e }
+{
+    match e {
+        Expr::Num(n) => Expr::Num(n),
+        Expr::Add(a, b) => plus(simplify(*a), simplify(*b)),
+        Expr::Mul(a, b) => times(simplify(*a), simplify(*b)),
+    }
+}
+
+fn num(n: u32) -> Box<Expr> {
+    Box::new(Expr::Num(n))
+}
+
+#[unconfined]
+fn main() {
+    // (x * 1) + 0, with x = 6 + 7
+    let sum = Expr::Add(num(6), num(7));
+    let e = Expr::Add(Box::new(Expr::Mul(Box::new(sum), num(1))), num(0));
+    let before = eval(&e);
+    let after = simplify(e);
+    println!("{} {}", before, eval(&after));
+}

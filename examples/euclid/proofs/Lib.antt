@@ -1,0 +1,5 @@
+from Rattle.core.specs.Lemmas.Auto use auto
+from native.Nat use dvd-mod_iff
+
+-- The default tactic, with the one fact about remainders that Euclid's algorithm rests on.
+pub ruleset default_tactic = (auto, dvd-mod_iff)

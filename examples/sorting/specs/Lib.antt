@@ -1,0 +1,18 @@
+from RattleGenerated.Prelude use List, Some, ℕ, ◌<◌, ◌≡◌, ◌≤◌, length
+from native.List use get_elem?
+
+-- Between places lo and hi, an earlier place never holds a larger number than a later one.
+abbrev pub ordered : List ℕ → ℕ → ℕ → Type 0
+ordered xs lo hi =
+  (p q a b : ℕ) → lo ≤ p → p < q → q < hi
+  → get_elem? xs p ≡ Some a → get_elem? xs q ≡ Some b → a ≤ b
+
+-- Everything before place mid is at most everything after it, up to place hi.
+abbrev pub apart : List ℕ → ℕ → ℕ → Type 0
+apart xs mid hi =
+  (p q a b : ℕ) → p < mid → mid < q → q < hi
+  → get_elem? xs p ≡ Some a → get_elem? xs q ≡ Some b → a ≤ b
+
+-- Sorted: ordered from the first place to the last.
+abbrev pub sorted : List ℕ → Type 0
+sorted xs = ordered xs 0 (length xs)

@@ -1,0 +1,12 @@
+from Prim.Native.Nat use ◌∣◌
+from RattleGenerated.Prelude use ThisTarget, ℕ, ◌↔◌, ◌≡◌
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Rattle.euclid.crate.given use gcd-given
+
+-- Whatever divides both numbers divides both of the first two, and the other way round.
+abbrev pub gcd {𝓁} : gcd-given {𝓁, _}
+gcd = record {
+  loop-b = λ now. (d : ℕ) → ((d ∣ now.a) × (d ∣ now.b)) ↔ ((d ∣ now.args.a) × (d ∣ now.args.b));
+  loop-b-measure = λ now. now.b;
+}

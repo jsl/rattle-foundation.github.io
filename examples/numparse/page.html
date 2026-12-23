@@ -1,0 +1,46 @@
+title: Prove that a parser accepts exactly the right input
+pagetitle: How to prove a number parser accepts exactly the right input
+short: A number parser that says what it accepts
+one: Digits only, at least one, at most u32::MAX.
+description: How to prove that a parser accepts exactly what it should: a spec of the accepted language, a loop invariant, and a Rattle proof that the code matches it for every input.
+function: parse
+pair_title: Break it on purpose
+pair_lede: Move the limit by one: <code>value &gt; 4294967296</code> in place of <code>value &gt; 4294967295</code>. A test with small numbers passes.
+refused: The number can reach 4294967296.
+refused_text: The invariant says that <code>value</code> stays below 4294967296 (2<sup>32</sup>). With the moved limit, the last digit can bring it to that number, and the goal <code>loop-c-preserved</code> fails. Then <code>as u32</code> would turn it into 0.
+proved: Accepts what it says, and nothing else.
+proved_text: For every input, the result is what the definition in <code>specs/</code> says, and the numbers 2026 and 4294967295 come out right.
+
+<p class="lede">To prove that a parser accepts exactly the right input, write its language as a definition in the specs, and promise in the contract that the result is that definition applied to the input. The proof then says that every input that the parser accepts is in the language, and every input in the language is accepted.</p>
+
+<h2>The program</h2>
+<p>The parser reads a list of bytes. It accepts one or more digits, as long as the number fits in a <code>u32</code>, and gives <code>None</code> for everything else: an empty input, a letter, a sign, a number that is too large. The contract is one line, and <code>accepted</code> is defined below.</p>
+{{program}}
+
+{{pair}}
+
+<h2>The word from <code>specs/</code></h2>
+<p>The definition is the specification. <code>read_digits</code> reads the digit codes one by one, and gives <code>None</code> at any other code (48 is “0” and 57 is “9”). <code>fits</code> turns a number above the limit into <code>None</code>. <code>accepted</code> also turns an empty input into <code>None</code>.</p>
+{{code specs/Lib.antt}}
+<p>The parser has an early exit when the number gets too large, so it doesn’t keep multiplying. A small lemma says that this is safe: once the number is over the limit, reading more digits can only leave it there.</p>
+{{code proofs/Lemmas.antt}}
+
+<h2>The invariant</h2>
+<p>The sign <code>×</code> means “and”. At the start of each turn, the number so far is below 2<sup>32</sup>, and reading the rest from there gives the same answer as reading the whole input from 0.</p>
+{{code proofs/Invariants.antt}}
+<p>The lemma is added to the default tactic in <code>proofs/Lib.antt</code>, and nothing else is written by hand.</p>
+{{code proofs/Lib.antt}}
+
+<h2>What the contract doesn’t promise</h2>
+<ul>
+<li>It says that the parser follows <code>accepted</code>. If <code>accepted</code> described the wrong language, say one that allowed a leading plus sign, the proof would be about that language. Read the definition: it is the whole specification.</li>
+<li>Leading zeros are accepted, so <code>007</code> gives 7. The definition doesn’t forbid them, and neither does the code.</li>
+<li>It parses bytes, not text. What an input of another encoding means isn’t part of it.</li>
+<li>It says nothing about the time. The loop takes one turn for each byte.</li>
+</ul>
+
+<h2>Check it yourself</h2>
+<pre class="plain" tabindex="0"><code>cargo-rattle prove</code></pre>
+{{output}}
+<p>The proved program parses five inputs: 2026, the largest number that fits, one more than that, a number with a letter, and nothing:</p>
+{{run}}

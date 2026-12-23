@@ -1,0 +1,35 @@
+title: Prove a stack correct with an invariant and a model
+pagetitle: How to prove a stack correct: invariant and model, in Rattle
+short: A stack with an invariant and a model
+one: Eight cells and a count, seen by contracts as a list.
+description: How to prove a data structure correct: a type invariant that code must keep, and a model that lets contracts talk about a stack as a list. Checked by the Rattle compiler.
+function: push
+show: *
+pair_title: Break it on purpose
+pair_lede: Write the test for a full stack as <code>self.len &gt; 8</code>, one off. The stack then fills its eight cells, and the ninth push has no cell.
+refused: The ninth push has no cell.
+refused_text: The compiler asks for a proof that <code>self.len</code> is below 8 at the write, and the broken test lets 8 through. This is the goal <code>in_bounds-self-cells</code>.
+proved: Never more than eight.
+proved_text: A full stack answers <code>false</code> and stays as it is, and every other push adds one number on top.
+
+<p class="lede">To prove a stack correct, give its type an invariant that every function must keep, and a model that tells contracts what the stack stands for. Here the invariant is that the count of numbers is at most the number of cells, and the model is the list of the numbers in it. Each function then promises something about that list.</p>
+
+<h2>The program</h2>
+<p>The <code>ghost</code> field <code>fits</code> exists only for the proof. Code that makes or changes a <code>Stack</code> has to prove it, and code that has a <code>Stack</code> may assume it. The <code>impl Model</code> says what a stack is for contracts: the first <code>len</code> cells, as a list, with the top last. In the contracts, <code>self.old</code> and <code>self.new</code> are therefore lists, and <code>++</code> joins two of them. The sign <code>×</code> means “and”, and <code>→</code> means “if … then”.</p>
+{{program}}
+
+{{pair}}
+
+<h2>What the contract doesn’t promise</h2>
+<ul>
+<li>It says nothing about the cells above the count. They may hold old numbers, and no contract can see them: the model is only the first <code>len</code> cells.</li>
+<li>It doesn’t say how fast a push or a pop is. No clause mentions time.</li>
+<li>A full stack answers <code>false</code> and drops the number. That is what the contract says, and a caller who ignores the answer loses the number without a message.</li>
+<li>No proof was written by hand here. The default tactic found all of them, and that is no promise that it will for the next structure.</li>
+</ul>
+
+<h2>Check it yourself</h2>
+<pre class="plain" tabindex="0"><code>cargo-rattle prove</code></pre>
+{{output}}
+<p>The proved program pushes 3 and 5, then pops three times:</p>
+{{run}}

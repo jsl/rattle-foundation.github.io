@@ -1,0 +1,12 @@
+{
+  "name": "sorting",
+  "version": "0.1.0",
+  "crates": {
+    "sorting": {
+      "path": ".",
+      "deps": [
+        "std"
+      ]
+    }
+  }
+}

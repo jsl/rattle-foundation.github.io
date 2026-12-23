@@ -1,0 +1,37 @@
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use List, Some, ℕ, refl, ◌++◌, ◌+◌, ◌-◌, ◌<◌, ◌≡◌, ◌∷◌, length, []
+from Rattle.rle.specs use expand
+from Rattle.core.specs.Lemmas.Unsafe.Elements use with_last
+from native.List use get_elem?, replicate, take
+from std.List use append-nil, append_assoc
+from std.Path use ap, ◌∙◌
+
+-- Expanding a joined list of runs is expanding each part.
+pub expand_append : (xs ys : List (ℕ × ℕ)) → expand (xs ++ ys) ≡ expand xs ++ expand ys
+expand_append [] ys = refl
+expand_append (run ∷ rest) ys = grind (append_assoc, expand_append rest ys)
+
+-- One more repeat puts one more number at the end.
+pub replicate_snoc : (n v : ℕ) → replicate (suc n) v ≡ replicate n v ++ [ v ]
+unfolding replicate
+replicate_snoc zero v = refl
+replicate_snoc (suc n) v = ap (λ it. v ∷ it) (replicate_snoc n v)
+
+-- A list whose last place holds x is what is before that place, with x after it.
+pub split_last : (xs : List (ℕ × ℕ)) {x : ℕ × ℕ} → get_elem? xs (length xs - 1) ≡ Some x → xs ≡ take (length xs - 1) xs ++ [ x ]
+split_last xs found = with_last xs (length xs - 1) omega found
+
+-- While k is below n, n - k repeats are one repeat and then n - (k + 1) more.
+pub replicate_step : (n k v : ℕ) → k < n → replicate (n - k) v ≡ v ∷ replicate (n - (k + 1)) v
+unfolding replicate
+replicate_step n k v below =
+  let same : n - k ≡ suc (n - (k + 1)) = omega in
+  ap (λ m. replicate m v) same
+
+-- One more number at the end of the last run, or a new run of one: either way, one more number comes out.
+pub add_run : (runs : List (ℕ × ℕ)) (b : ℕ) → expand (runs ++ [ (b, 1) ]) ≡ expand runs ++ [ b ]
+unfolding replicate
+add_run runs b = grind (expand_append runs [ (b, 1) ], append-nil)
+
+pub grow_run : (init : List (ℕ × ℕ)) (v c : ℕ) → expand (init ++ [ (v, suc c) ]) ≡ expand (init ++ [ (v, c) ]) ++ [ v ]
+grow_run init v c = grind (expand_append init [ (v, suc c) ], expand_append init [ (v, c) ], replicate_snoc c v, append_assoc, append-nil)

@@ -1,0 +1,7 @@
+from Rattle.core.specs.Lemmas.Auto use auto
+from Rattle.core.specs.Lemmas.Unsafe.Elements use at_bound, at_set_other, at_set_same, swap_permutes
+from native.List use lengths
+from std.List.Perm use refl as perm_refl, trans as perm_trans
+
+-- The default tactic, with the lemmas about what a write to a list leaves in place, and about permutations.
+pub ruleset default_tactic = (auto, at_bound, at_set_other, at_set_same, lengths, swap_permutes, perm_refl, perm_trans)

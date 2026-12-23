@@ -1,0 +1,43 @@
+title: Prove that a compiler optimization is correct
+pagetitle: How to prove a compiler optimization is correct, in Rattle
+short: A compiler pass that can’t change the meaning
+one: An expression optimizer that never changes what an expression means.
+description: How to prove a compiler optimization correct: a Rattle optimizer for arithmetic expressions, with a proof that the result means the same as the input, for every expression.
+function: times
+show: *
+pair_title: Break it on purpose
+pair_lede: A multiplication by 1 should give the other side. Return the 1 instead, and nobody would notice until some program printed the wrong number.
+refused: It changes what the expression means.
+refused_text: The goal <code>returns</code> is the first contract line, that the result comes to the same number as <code>x * y</code>. With <code>x</code> returned in the place of <code>y</code>, it doesn’t hold.
+proved: Same meaning, never bigger.
+proved_text: Each rule keeps the number that the expression comes to, and <code>simplify</code> applies the rules to every part, for every expression.
+
+<p class="lede">To prove that a compiler optimization is correct, write down what an expression means, and promise that the optimized expression means the same. Rattle proves that for every expression, by following the shape of the code: each rewrite keeps the meaning, and each recursive call is already known to keep it.</p>
+
+<h2>The program</h2>
+<p>An expression is a number, a sum or a product. The <code>impl Model</code> says that, in contracts, an <code>Expr</code> is the datatype <code>specs.Expr</code>, which is defined in the specs below, with its meaning <code>value</code>. <code>simplify</code> drops an addition of 0, a multiplication by 1, and turns a multiplication by 0 into 0. The three contract lines say that the result means the same, and is not bigger. <code>value</code> is the meaning, and <code>size</code> counts the parts.</p>
+{{program}}
+
+{{pair}}
+
+<h2>The words from <code>specs/</code></h2>
+<p>The meaning of an expression is defined by cases, with numbers that wrap around at 2<sup>32</sup>, as <code>u32</code> does. The Rust function <code>eval</code> promises to compute exactly this, so the meaning that the optimizer keeps is the one the program has.</p>
+{{code specs/Lib.antt}}
+
+<h2>What the proof needs</h2>
+<p>The compiler asks for a size on each recursive function, to know that the recursion ends: a call looks at a smaller expression. That is all that is written by hand. The meaning of a sum with a 0 in it, for example, is something that the default tactic works out, since numbers below 2<sup>32</sup> don’t change when taken modulo 2<sup>32</sup>.</p>
+{{code proofs/Invariants.antt}}
+
+<h2>What the contract doesn’t promise</h2>
+<ul>
+<li>The meaning is the spec’s. If <code>specs.eval</code> disagreed with what you want, say by wrapping at another number, the proof would be about that meaning. The function <code>eval</code> is proved to follow it, and that is as far as the proof reaches.</li>
+<li>The result isn’t promised to be the smallest, or free of every <code>+ 0</code>. It is only promised not to be bigger, and to mean the same.</li>
+<li>Only three rules are in it. An expression such as <code>x + x</code> is left as it is.</li>
+<li>A contract never rules out running out of stack. A very deep expression could overflow it, and nothing here says otherwise.</li>
+</ul>
+
+<h2>Check it yourself</h2>
+<pre class="plain" tabindex="0"><code>cargo-rattle prove</code></pre>
+{{output}}
+<p>The proved program computes (6 + 7) * 1 + 0 before and after <code>simplify</code>, and gets the same number:</p>
+{{run}}

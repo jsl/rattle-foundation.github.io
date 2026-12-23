@@ -1,0 +1,12 @@
+{
+  "name": "inbounds",
+  "version": "0.1.0",
+  "crates": {
+    "inbounds": {
+      "path": ".",
+      "deps": [
+        "std"
+      ]
+    }
+  }
+}

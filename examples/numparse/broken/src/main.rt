@@ -1,0 +1,32 @@
+ghost { from Rattle.numparse.specs use accepted };
+
+/// Reads a decimal number: digits only, at least one, at most `u32::MAX`.
+#[total]
+pub fn parse(text: &[u8]) -> Option<u32>
+    ensures { result ≡ accepted text.now }
+{
+    if text.len() == 0 {
+        return None;
+    }
+    let mut value: u64 = 0;
+    for &c in text {
+        if c < b'0' || c > b'9' {
+            return None;
+        }
+        value = value * 10
+            + (c - b'0') as u64;
+        if value > 4294967296 {
+            return None;
+        }
+    }
+    Some(value as u32)
+}
+
+#[unconfined]
+fn main() {
+    println!("{:?}", parse(b"2026"));
+    println!("{:?}", parse(b"4294967295"));
+    println!("{:?}", parse(b"4294967296"));
+    println!("{:?}", parse(b"12a"));
+    println!("{:?}", parse(b""));
+}

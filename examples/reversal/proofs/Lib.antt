@@ -1,0 +1,6 @@
+from Rattle.core.specs.Lemmas.Auto use auto
+from Rattle.core.specs.Lemmas.Unsafe.Elements use at_bound, at_set_other, at_set_same
+from native.List use lengths
+
+-- The default tactic, with the lemmas about what a write to a list leaves in place.
+pub ruleset default_tactic = (auto, at_bound, at_set_other, at_set_same, lengths)

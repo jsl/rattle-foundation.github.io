@@ -1,0 +1,43 @@
+title: Prove that binary search is correct
+pagetitle: How to prove binary search correct, in Rattle
+short: Binary search
+one: Finds a number in a sorted slice, or proves it isn’t there.
+description: How to prove binary search correct: the result is a place that holds the key, or None only when no place does, and the loop ends. A worked, compiler-checked Rattle example.
+function: search
+pair_title: Break it on purpose
+pair_lede: In the branch for “too small”, write <code>low = mid</code> in place of <code>low = mid + 1</code>. The search can then look at the same place for ever.
+refused: The loop may never end.
+refused_text: The goal <code>loop-low-smaller</code> asks that the gap between <code>low</code> and <code>high</code> shrinks in every turn. Here it can stay the same.
+proved: Found, or not there.
+proved_text: The search ends, and each answer is backed by what the loop knows about both sides of the gap.
+
+<p class="lede">To prove binary search correct, state what the answer means, and give the loop an invariant about the two ends of the gap that is still being searched. Everything below <code>low</code> is smaller than the key, and everything from <code>high</code> on is larger. When the gap is empty, nothing is left that could hold the key.</p>
+
+<h2>The program</h2>
+<p>The contract has two clauses. <code>found</code>: if the result is <code>Some i</code>, the item at place <code>i</code> is the key. <code>missing</code>: if the result is <code>None</code>, no place holds the key. The slice has to be sorted, which <code>requires</code> says by a word from <code>specs/</code>.</p>
+{{program}}
+
+{{pair}}
+
+<h2>The word from <code>specs/</code></h2>
+<p><code>sorted</code> says that of two places, the earlier one never holds the larger number. It is written over the lists that the compiler uses for slices, where <code>get_elem? xs i</code> is the item at place <code>i</code>, if there is one.</p>
+{{code specs/Lib.antt}}
+
+<h2>The invariant</h2>
+<p>The sign <code>×</code> means “and”. Four facts hold at the start of every turn: <code>low</code> is not above <code>high</code>, <code>high</code> is not above the length, every item below <code>low</code> is smaller than the key, and every item from <code>high</code> on is larger. The measure <code>high - low</code> is what must shrink.</p>
+{{code proofs/Invariants.antt}}
+<p>The default tactic proves each turn from this. It leaves one goal open: before the first turn. Nothing is below <code>low</code> then, and nothing lies from <code>high</code> on, because <code>high</code> is the length. That small proof is written by hand.</p>
+{{code proofs/Start.antt}}
+
+<h2>What the contract doesn’t promise</h2>
+<ul>
+<li>With equal numbers in the slice, it doesn’t say which place is returned. Any place that holds the key meets the contract.</li>
+<li>It doesn’t say that the search is fast. The measure shows that the loop ends, and nothing more. That each turn halves the gap is true of this code, and no clause says it.</li>
+<li>An unsorted slice is refused where the call is made, since the caller can’t show <code>sorted</code>. If <code>sorted</code> were defined too weakly, the proof would be about less than you think, so read it. It is one line.</li>
+</ul>
+
+<h2>Check it yourself</h2>
+<pre class="plain" tabindex="0"><code>cargo-rattle prove</code></pre>
+{{output}}
+<p>The proved program prints the place of 11 in the list 2, 3, 5, 7, 11, 13, 17 and then the answer for 4:</p>
+{{run}}

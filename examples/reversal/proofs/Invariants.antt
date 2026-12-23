@@ -1,0 +1,24 @@
+from RattleGenerated.Prelude use ThisTarget, ℕ, ◌+◌, ◌-◌, ◌/◌, ◌<◌, ◌≡◌, ◌≤◌, length
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Rattle.reversal.crate.given use reverse-given
+from native.List use get_elem?
+
+-- `now.items.old` is the slice as it is now, and `now.args.items.old` is what it was when the function began.
+abbrev pub reverse {𝓁} : reverse-given {𝓁, _}
+reverse = record {
+  loop-i = λ now.
+    (length now.items.old ≡ length now.args.items.old)
+    × (now.i ≤ length now.args.items.old / 2)
+    -- the places already swapped, on the left and on the right
+    × ((j : ℕ) → j < now.i
+        → get_elem? now.items.old j
+          ≡ get_elem? now.args.items.old (length now.args.items.old - 1 - j))
+    × ((j : ℕ) → length now.args.items.old - now.i ≤ j → j < length now.args.items.old
+        → get_elem? now.items.old j
+          ≡ get_elem? now.args.items.old (length now.args.items.old - 1 - j))
+    -- the places in between, untouched
+    × ((j : ℕ) → now.i ≤ j → j + now.i < length now.args.items.old
+        → get_elem? now.items.old j ≡ get_elem? now.args.items.old j);
+  loop-i-measure = λ now. length now.items - now.i;
+}

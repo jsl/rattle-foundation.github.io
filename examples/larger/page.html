@@ -1,0 +1,36 @@
+title: Prove that a function returns the larger of two numbers
+pagetitle: How to prove max returns the larger number, in Rattle
+short: The larger of two numbers
+one: Two clauses, and the compiler’s counterexample for a wrong max.
+description: How to prove a max function correct: two ensures clauses, one for size and one for choice, and the counterexample the Rattle compiler prints when the code is wrong.
+function: larger
+show: larger,largest
+pair_title: Break it on purpose
+pair_lede: Swap the two branches, so that the function returns the smaller number.
+refused: larger(1, 0) returns 0.
+refused_text: Nobody wrote a test. The compiler found this case by itself.
+proved: Right for every a and b.
+proved_text: One clause says the result is large enough, the other says it is one of the two.
+
+<p class="lede">To prove that a function returns the larger of two numbers, write two clauses: the result is at least as large as each number, and the result is one of them. Rattle then proves both for every pair of numbers, and when the code is wrong it prints the numbers for which it fails.</p>
+
+<h2>The program</h2>
+<p>The first clause uses <code>×</code>, which means “and”. The second uses <code>⊎</code>, which means “or”, and <code>≡</code>, which means “equals”.</p>
+{{program}}
+<p>One clause alone isn’t enough. A function that always returns <code>u32::MAX</code> meets the first clause. A function that returns <code>a</code> meets the second. Together they fix the answer.</p>
+<p><code>largest</code> uses <code>larger</code> twice. A caller never sees the body of a function, only its contract. So the proof for <code>largest</code> uses the two clauses of <code>larger</code> and nothing else, and it would still hold if the body of <code>larger</code> changed, as long as the contract stayed.</p>
+
+{{pair}}
+
+<h2>What the contract doesn’t promise</h2>
+<ul>
+<li>It doesn’t say how the function finds the larger number. An implementation with a loop or a table would meet it too.</li>
+<li>It says nothing about speed.</li>
+<li>For equal numbers the result is that number, which is the only answer the clauses allow.</li>
+</ul>
+
+<h2>Check it yourself</h2>
+<pre class="plain" tabindex="0"><code>cargo-rattle prove</code></pre>
+{{output}}
+<p>The proved program prints:</p>
+{{run}}

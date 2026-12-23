@@ -1,0 +1,25 @@
+ghost { from native.List use get_elem? as item_at };
+
+/// The last element of a slice, if there is one.
+#[total]
+pub fn last(items: &[u32]) -> Option<u32>
+    ensures filled {
+        (n : ℕ) → length items.now ≡ n + 1
+        → result ≡ item_at items.now n
+    }
+    ensures empty {
+        length items.now ≡ 0 → result ≡ None
+    }
+{
+    if items.len() == 0 {
+        None
+    } else {
+        Some(items[items.len() - 1])
+    }
+}
+
+#[unconfined]
+fn main() {
+    println!("{:?}", last(&[4, 8, 15]));
+    println!("{:?}", last(&[]));
+}

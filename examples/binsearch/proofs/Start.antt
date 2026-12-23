@@ -1,0 +1,14 @@
+from RattleGenerated.Prelude use ThisTarget, None, Some, ℕ, ◌+◌, ◌-◌, ◌<◌, ◌≡◌, ◌≤◌, length
+mod Start ⦃this_target : ThisTarget⦄ where
+
+from Rattle.binsearch.crate.needs use search-loop-low-init-goal
+from native.List use get_elem?, get_elem?-eq-none
+
+-- Before the first turn, nothing lies below `low` and nothing lies at or above `high`, which is the length.
+pub search-loop-low-init {𝓁} : search-loop-low-init-goal {𝓁}
+search-loop-low-init known =
+  ( omega
+  , omega
+  , λ j v below e. absurd omega
+  , λ j v above e. cc (e, get_elem?-eq-none known.args.items.now {n = j} (omega (known.len-high.ensures.value, above)))
+  )
