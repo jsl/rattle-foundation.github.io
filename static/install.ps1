@@ -137,20 +137,32 @@ function Install-Rattle {
         else { Say 'Installing Rattle: downloading from github.com/rattle-foundation/rattle, unpacking into your .rattle folder, and adding it to your user PATH. No administrator.' }
         $userHome = if ($env:USERPROFILE) { $env:USERPROFILE } else { [Environment]::GetFolderPath('UserProfile') }
         $rh = if ($env:RATTLE_HOME) { $env:RATTLE_HOME } else { Join-Path $userHome '.rattle' }
+        if ($rh -cnotmatch '^([A-Za-z]:\\|\\\\)[^\r\n]*$') { Stop-Install 'RATTLE_HOME must be an absolute path' }
+        $ours = Join-Path $rh '.rattle-installer'
         $current = Join-Path $rh 'current'
         $versions = Join-Path $rh 'versions'
 
         if ($Uninstall) {
-            $found = (Test-Path -LiteralPath $versions) -or (Test-Path -LiteralPath $current)
-            if ($found) {
-                Remove-Junction $current
-                if (Test-Path -LiteralPath $versions) { Remove-Item -LiteralPath $versions -Recurse -Force }
-                Say "Removed the Rattle versions in $rh."
-                if ((Get-ChildItem -LiteralPath $rh -Force | Measure-Object).Count -eq 0) { Remove-Item -LiteralPath $rh -Force }
-                else { Say ("Left in {0}: {1} (not made by this installer)." -f $rh, ((Get-ChildItem -LiteralPath $rh -Force | ForEach-Object { $_.Name }) -join ' ')) }
-            } else {
-                Say "Nothing to remove: no Rattle from this installer in $rh."
+            if (-not (Test-Path -LiteralPath $ours)) {
+                if (Test-Path -LiteralPath $rh) {
+                    Say "$rh has no .rattle-installer file, so it was not made by this installer, and nothing was removed."
+                    Say "If Rattle is in there and you want it gone, delete by hand: $rh\versions and $rh\current,"
+                    Say "and the folder $current from your user PATH."
+                } else { Say "Nothing to remove: $rh does not exist." }
+                return
             }
+            # Only what is ours: a version folder holds cargo-rattle.exe, and a leftover of a cut run is .tmp-*.
+            if (Test-Path -LiteralPath $versions) {
+                Remove-Junction $current
+                foreach ($d in (Get-ChildItem -LiteralPath $versions -Force -Directory)) {
+                    if ($d.Name -like '.tmp-*' -or (Test-Path -LiteralPath (Join-Path $d.FullName 'cargo-rattle.exe'))) { Remove-Item -LiteralPath $d.FullName -Recurse -Force }
+                }
+                if ((Get-ChildItem -LiteralPath $versions -Force | Measure-Object).Count -eq 0) { Remove-Item -LiteralPath $versions -Force }
+            } else { Remove-Junction $current }
+            Remove-Item -LiteralPath $ours -Force
+            Say "Removed the Rattle versions in $rh."
+            if ((Get-ChildItem -LiteralPath $rh -Force | Measure-Object).Count -eq 0) { Remove-Item -LiteralPath $rh -Force }
+            else { Say ("Left in {0}, because this installer did not make it: {1}" -f $rh, ((Get-ChildItem -LiteralPath $rh -Force | ForEach-Object { $_.Name }) -join ' ')) }
             $p = Get-UserPath
             if (Test-OnPath $p $current) {
                 $kept = ($p -split ';' | Where-Object { $_ -and ($_.TrimEnd('\') -ine $current.TrimEnd('\')) }) -join ';'
@@ -219,6 +231,9 @@ function Install-Rattle {
         }
 
         New-Item -ItemType Directory -Force -Path $versions | Out-Null
+        if (-not (Test-Path -LiteralPath $ours)) {
+            Set-Content -LiteralPath $ours -Value "Made by the Rattle installer ($siteDefault/install.ps1). Uninstall removes only the versions in here."
+        }
         $dest = Join-Path $versions $tag
 
         if (Test-Path -LiteralPath $dest) {
@@ -333,6 +348,11 @@ function Install-Rattle {
         Say "To remove everything:  & ([scriptblock]::Create((irm $site/install.ps1))) -Uninstall"
     } catch {
         $m = $_.Exception.Message
+        # A run that stopped before it installed anything leaves no folders behind.
+        try {
+            if ($versions -and (Test-Path -LiteralPath $versions) -and -not (Get-ChildItem -LiteralPath $versions -Force)) { Remove-Item -LiteralPath $versions -Force }
+            if ($ours -and (Test-Path -LiteralPath $ours) -and @(Get-ChildItem -LiteralPath $rh -Force).Count -eq 1) { Remove-Item -LiteralPath $ours -Force; Remove-Item -LiteralPath $rh -Force }
+        } catch { }
         Write-Host "error: $m"
         $global:LASTEXITCODE = 1
     }

@@ -11,9 +11,10 @@ description: Install the Rattle compiler for Linux or Windows with one line, or 
 <section>
 <h2>Linux</h2>
 <div class="body">
+<p>The script downloads Rattle from GitHub, checks its sha256, unpacks it into <code>~/.rattle</code>, and adds one line to your shell’s startup file. It needs no root. <a href="/install.sh">Read it first</a>.</p>
 <pre class="line" tabindex="0"><code>curl -fsSL {{url}}/install.sh | sh</code></pre>
 <p>For x86-64 processors with AVX2. You need Python 3.11 or newer, {{linux_disk}} of free disk and no Rust. The download is {{linux_size}}.</p>
-<p>The script stops if either checksum of the download is wrong, before it unpacks anything. Rattle goes to <code>~/.rattle</code>, and the script says which startup file it adds one line to. Run it again to update: the old version stays, and the script says how to go back.</p>
+<p>The script stops if either checksum of the download is wrong, before it unpacks anything, and says which startup file it changed. Run it again to update: the old version stays, and the script says how to go back.</p>
 <pre tabindex="0"><code>cargo-rattle new hello
 cd hello
 cargo-rattle run</code></pre>
@@ -24,9 +25,10 @@ cargo-rattle run</code></pre>
 <section>
 <h2>Windows</h2>
 <div class="body">
+<p>The script downloads Rattle from GitHub, checks its sha256, unpacks it into <code>%USERPROFILE%\.rattle</code>, and adds that folder to your user PATH. It needs no administrator. <a href="/install.ps1">Read it first</a>.</p>
 <pre class="line" tabindex="0"><code>irm {{url}}/install.ps1 | iex</code></pre>
 <p>In PowerShell 5.1 or 7, on x86-64. You need Python 3.11 or newer. The download is {{windows_size}}. Programs compile and run on Windows, but nothing can be proved there yet.</p>
-<p>Rattle goes to <code>%USERPROFILE%\.rattle</code> and its folder to your user PATH, and nothing needs an administrator. The programs aren’t signed, so Windows may warn you when you start one. Choose “More info”, then “Run anyway”.</p>
+<p>The programs aren’t signed, so Windows may warn you when you start one. Choose “More info”, then “Run anyway”.</p>
 </div>
 </section>
 

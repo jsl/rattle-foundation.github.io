@@ -18,6 +18,7 @@
 SITE_DEFAULT="https://rattle-foundation.github.io"
 REPO_DEFAULT="https://github.com/rattle-foundation/rattle"
 MARKER="# added by the Rattle installer"
+OURS=".rattle-installer"
 
 say() { printf '%s\n' "$*"; }
 err() { printf 'error: %s\n' "$*" >&2; }
@@ -95,6 +96,13 @@ python_ok() {
 
 cleanup() {
     [ -n "${TMP:-}" ] && [ -d "$TMP" ] && rm -rf "$TMP"
+    # A run that stopped before it installed anything leaves no folders behind.
+    if [ -n "${BASE:-}" ]; then rmdir "$BASE" 2>/dev/null; fi
+    # shellcheck disable=SC2012 # only the names are counted
+    if [ -n "${RH:-}" ] && [ -f "$RH/$OURS" ] && [ "$(ls -A "$RH" 2>/dev/null)" = "$OURS" ]; then
+        rm -f "$RH/$OURS"
+        rmdir "$RH" 2>/dev/null
+    fi
     return 0
 }
 
@@ -163,18 +171,32 @@ remove_from_profiles() {
 
 do_uninstall() {
     case $RH in ""|/) die "refusing to remove from '$RH'" ;; esac
-    if [ ! -d "$RH/versions" ] && [ ! -e "$RH/current" ] && [ ! -e "$RH/env" ]; then
-        say "Nothing to remove: no Rattle from this installer in $RH."
-    else
-        rm -rf "$RH/versions"
-        rm -f "$RH/current" "$RH/env"
-        rmdir "$RH" 2>/dev/null
-        say "Removed the Rattle versions in $RH."
+    if [ ! -f "$RH/$OURS" ]; then
+        if [ -e "$RH" ]; then
+            say "$RH has no $OURS file, so it was not made by this installer, and nothing was removed."
+            say "If Rattle is in there and you want it gone, delete by hand: $RH/versions, $RH/current and $RH/env,"
+            say "and the lines that end in '$MARKER' in your startup files."
+        else
+            say "Nothing to remove: $RH does not exist."
+        fi
+        return 0
     fi
+    # Only what is ours: a version folder holds cargo-rattle, and a leftover of a run that was cut short is .tmp-*.
+    if [ -d "$RH/versions" ]; then
+        for d in "$RH/versions"/* "$RH/versions"/.tmp-*; do
+            [ -d "$d" ] || continue
+            case $d in */.tmp-*) rm -rf "$d" ;; *) if [ -e "$d/cargo-rattle" ]; then rm -rf "$d"; fi ;; esac
+        done
+        rmdir "$RH/versions" 2>/dev/null
+    fi
+    [ -L "$RH/current" ] && rm -f "$RH/current"
+    rm -f "$RH/env" "$RH/$OURS"
+    rmdir "$RH" 2>/dev/null
+    say "Removed the Rattle versions in $RH."
     remove_from_profiles
     if [ -d "$RH" ]; then
         # shellcheck disable=SC2012 # only shown to the reader
-        say "Left in $RH: $(ls -A "$RH" | tr '\n' ' ')(not made by this installer)."
+        say "Left in $RH, because this installer did not make it: $(ls -A "$RH" | tr '\n' ' ')"
     fi
     say "Open a new terminal so that PATH forgets it."
 }
@@ -296,7 +318,14 @@ main() {
     old=""
     if [ -L "$RH/current" ]; then old=$(readlink "$RH/current" 2>/dev/null | sed 's|.*/||'); fi
 
+    trap cleanup EXIT
+    trap 'exit 1' HUP INT TERM
+    BASE=$base
     mkdir -p "$base" 2>/dev/null || die "cannot create $base"
+    if [ ! -f "$RH/$OURS" ]; then
+        printf '%s\n' "Made by the Rattle installer ($SITE_DEFAULT/install.sh). Uninstall removes only the versions in here." >"$RH/$OURS" ||
+            die "cannot write in $RH"
+    fi
 
     if [ -d "$base/$tag" ]; then
         say "Rattle $name ($tag) is already installed."
@@ -354,8 +383,6 @@ main() {
         fi
 
         TMP=$base/.tmp-$$
-        trap cleanup EXIT
-        trap 'exit 1' HUP INT TERM
         rm -rf "$TMP"
         mkdir "$TMP" || die "cannot create $TMP"
 
@@ -390,11 +417,11 @@ t.extractall(".", **({"filter": "data"} if hasattr(tarfile, "data_filter") else 
         if [ $# = 1 ] && [ -d "$1" ]; then top=$1; fi
         [ -e "$top/cargo-rattle" ] || die "the archive does not hold cargo-rattle. Nothing was installed."
         mv "$top" "$base/$tag" || die "could not move the new version into place. Nothing was installed."
-        cleanup
-        trap - EXIT
         say "Installed in $base/$tag"
     fi
 
+    trap - EXIT
+    cleanup
     ln -sfn "$base/$tag" "$RH/current" || die "could not point $RH/current at $tag"
     write_env_file
 
