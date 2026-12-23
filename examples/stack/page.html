@@ -20,12 +20,18 @@ proved_text: A full stack answers <code>false</code> and stays as it is, and eve
 
 {{pair}}
 
+<h2>Why <code>pop</code> has two clauses</h2>
+<p>Each clause of <code>pop</code> says what happens to the result and to the stack, and together they cover every stack. An empty stack answers <code>None</code> and stays empty. A stack that is <code>rest</code> with <code>v</code> on top answers <code>Some v</code> and becomes <code>rest</code>. A <code>pop</code> that always answered <code>None</code>, one that forgot to count down, and one that returned the wrong cell are all refused, since each breaks the second clause.</p>
+<p>The compiler needs one fact from you here: if the first <code>len</code> cells are <code>rest</code> followed by <code>v</code>, then <code>rest</code> and <code>v</code> are determined. That is a lemma about the end of a list, and it is short.</p>
+{{code proofs/Lemmas.antt}}
+{{code proofs/Lib.antt}}
+
 <h2>What the contract doesn’t promise</h2>
 <ul>
 <li>It says nothing about the cells above the count. They may hold old numbers, and no contract can see them: the model is only the first <code>len</code> cells.</li>
 <li>It doesn’t say how fast a push or a pop is. No clause mentions time.</li>
 <li>A full stack answers <code>false</code> and drops the number. That is what the contract says, and a caller who ignores the answer loses the number without a message.</li>
-<li>No proof was written by hand here. The default tactic found all of them, and that is no promise that it will for the next structure.</li>
+<li>The lemma is the only thing proved by hand. The default tactic found the rest, and that is no promise that it will for the next structure.</li>
 </ul>
 
 <h2>Check it yourself</h2>

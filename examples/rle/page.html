@@ -35,7 +35,7 @@ proved_text: Both sides meet one definition, <code>expand</code>, and the functi
 
 <h2>What the contract doesn’t promise</h2>
 <ul>
-<li>It says that decoding the encoding gives the input. It doesn’t say that the encoding is shorter. For input with no repeats it is longer, since each byte becomes a pair.</li>
+<li>It says that decoding the encoding gives the input. It doesn’t say that the encoding is short. One pair per byte would satisfy the contract too, and for input with no repeats <code>encode</code> does exactly that, so the result is longer than the input.</li>
 <li>It doesn’t say that the encoding is the shortest, or the only one. A list of runs with two neighbours of the same number also expands to the input.</li>
 <li>It doesn’t promise that <code>decode</code> accepts only what <code>encode</code> made. A run with a count of 0 is fine for it.</li>
 <li>Memory: <code>decode</code> builds the whole output in a <code>Vec</code>. No clause limits its size.</li>

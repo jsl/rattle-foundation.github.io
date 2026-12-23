@@ -46,10 +46,16 @@ impl Stack {
 
     #[total]
     pub fn pop(&mut self) -> Option<u32>
-        ensures empty { self.old ≡ [] → result ≡ None }
+        ensures empty {
+            self.old ≡ []
+            → result ≡ None
+            × self.new ≡ []
+        }
         ensures some {
-            (v : ℕ) → result ≡ Some v
-            → self.old ≡ self.new ++ [ v ]
+            (v : ℕ) → (rest : List ℕ)
+            → self.old ≡ rest ++ [ v ]
+            → result ≡ Some v
+            × self.new ≡ rest
         }
     {
         if self.len == 0 {
