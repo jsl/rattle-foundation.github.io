@@ -13,7 +13,7 @@ SITE = tomllib.loads((ROOT / "site.toml").read_text(encoding="utf-8"))
 URL = SITE["url"]
 # Browsers keep a file for ten minutes. A changed style gets a new address, so a new page never meets an old style.
 STYLE = "/style.css?" + hashlib.sha256((ROOT / "static/style.css").read_bytes()).hexdigest()[:10]
-NAV = [("/install/", "Install"), ("/proofs/", "Proofs"), ("/examples/", "Examples"), ("/rust/", "From Rust"), ("/project/", "Project")]
+NAV = [("/install/", "Install"), ("/examples/", "Examples"), ("/check/", "Try"), ("/proofs/", "Proofs"), ("/rust/", "From Rust"), ("/project/", "Project")]
 
 
 # The mark of Discord is from simpleicons.org (CC0).
@@ -43,6 +43,9 @@ def render(meta, body, here, is404=False):
     # The name that Google shows above a result is read from this (developers.google.com/search/docs/appearance/site-names).
     name = {"@context": "https://schema.org", "@type": "WebSite", "name": "Rattle", "alternateName": "Rattle programming language", "url": URL + "/"}
     extra = f'<script type="application/ld+json">{json.dumps(name)}</script>\n' if here == "/" else ""
+    # The one page with a script of its own: the check page, which runs the proof checker in a worker.
+    if "script" in meta:
+        extra += f'<script src="{meta["script"]}" defer></script>\n'
     find = '<meta name="robots" content="noindex">' if is404 else f'<link rel="canonical" href="{URL}{here}">'
     return here, fill(f"""<!doctype html>
 <html lang="en">
