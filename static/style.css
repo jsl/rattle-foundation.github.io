@@ -72,7 +72,16 @@ h1 { font-family: Title, Georgia, serif; font-weight: 700; font-size: 2.75rem; l
   display: block; padding: .8rem 1rem; border-radius: 6px; background: var(--action); color: var(--action-text);
   font-size: 1.125rem; font-weight: 600; text-align: center; text-decoration: none;
 }
-@media (prefers-reduced-motion: no-preference) { .button { transition: transform 120ms ease-out; } .button:active { transform: scale(.96); } }
+@media (prefers-reduced-motion: no-preference) { .button, .second { transition: transform 120ms ease-out; } .button:active, .second:active { transform: scale(.96); } }
+.second {
+  display: flex; align-items: center; justify-content: center; gap: .5rem; min-height: 2.75rem; padding: .5rem 1rem;
+  border: 1px solid var(--text-secondary); border-radius: 6px; font-weight: 500; text-decoration: none;
+}
+.second svg { width: 1.125rem; height: 1.125rem; flex: none; }
+@media (hover: hover) { .second:hover { border-color: var(--text); background: var(--surface-code); } }
+.get .second { margin-block-start: .75rem; }
+.get p + .second { margin-block-start: 1.25rem; }
+.row { display: flex; flex-wrap: wrap; gap: .75rem; }
 .get p { margin-block-start: .75rem; font-size: .9375rem; line-height: 1.45; color: var(--text-secondary); }
 .opening { padding-block: 1.5rem 2.5rem; }
 .opening h1 { font-size: 2.25rem; }
@@ -118,7 +127,8 @@ td:last-child, th:last-child { padding-inline-end: 0; }
 td code { white-space: nowrap; }
 
 footer { border-block-start: 1px solid var(--line); padding-block: 1.75rem 3rem; font-size: .9375rem; color: var(--text-secondary); }
-footer p + p { margin-block-start: .5rem; }
+footer ul { display: flex; flex-wrap: wrap; list-style: none; padding: 0; margin-block-start: .25rem; gap: 0 1.5rem; }
+footer li a { display: block; padding-block: .5rem; }
 
 @media (max-width: 52rem) {
   header { padding-block: 1.25rem .5rem; }
@@ -132,7 +142,8 @@ footer p + p { margin-block-start: .5rem; }
   h1 { font-size: clamp(1.75rem, 9vw, 2.125rem); }
   .opening h1 { font-size: 1.875rem; }
   .lede { font-size: 1.125rem; }
-  nav ul { gap: 0 1.125rem; }
+  nav { width: 100%; }
+  nav ul { gap: 0 .5rem; justify-content: space-between; font-size: .9375rem; }
   table { font-size: .9375rem; }
   th, td { padding-inline-end: .75rem; }
   td code { white-space: normal; overflow-wrap: anywhere; }
