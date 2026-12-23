@@ -58,7 +58,7 @@ header { display: flex; flex-wrap: wrap; align-items: center; justify-content: s
 .logo { display: block; padding-block: .75rem; }
 .logo img { display: block; width: 9.5rem; height: auto; }
 nav ul { display: flex; flex-wrap: wrap; list-style: none; padding: 0; gap: 0 1.5rem; }
-nav a { display: block; padding-block: .625rem; text-decoration: none; }
+nav a { display: flex; align-items: center; min-height: 2.75rem; text-decoration: none; }
 nav a[aria-current] { text-decoration: underline; text-decoration-color: currentColor; text-decoration-thickness: 2px; text-underline-offset: .4em; }
 @media (hover: hover) { nav a:hover { text-decoration: underline; text-underline-offset: .4em; } }
 
@@ -133,7 +133,11 @@ footer li a { display: block; padding-block: .5rem; }
 @media (max-width: 52rem) {
   header { padding-block: 1.25rem .5rem; }
   .first { grid-template-columns: minmax(0, 1fr); padding-block: 1.25rem 2.5rem; }
-  .get { max-width: 20rem; }
+  /* one row, from edge to edge */
+  .get { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; }
+  .get .second { margin-block-start: 0; }
+  .get p { grid-column: 1 / -1; margin-block-start: 0; }
+  .button { font-size: 1.0625rem; }
   section { grid-template-columns: minmax(0, 1fr); }
   .pair { grid-template-columns: minmax(0, 1fr); }
 }
@@ -149,8 +153,10 @@ footer li a { display: block; padding-block: .5rem; }
   td code { white-space: normal; overflow-wrap: anywhere; }
   .facts { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .facts dd { margin-block-end: .75rem; }
-  pre { font-size: clamp(.75rem, 3.3vw, .875rem); padding-inline: .625rem; }
-  .changed { margin-inline: -.625rem; padding-inline: .625rem; }
+  /* buttons fill the column, and code reaches the edges of the screen, so that its lines fit */
+  .get { grid-template-columns: minmax(0, 1fr); }
+  .row .second { flex: 1 1 100%; }
+  pre { font-size: clamp(.75rem, 3.3vw, .875rem); margin-inline: -1rem; border-inline: 0; border-radius: 0; }
 }
 @media (max-width: 22rem) {
   nav ul { gap: 0 .25rem; font-size: .84375rem; }
