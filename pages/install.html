@@ -1,5 +1,5 @@
 title: Install Rattle on Linux and Windows
-description: Install the Rattle compiler for Linux or Windows with one line, or by hand. It checks the download against two checksums and needs no administrator rights.
+description: Install the Rattle compiler for Linux or Windows with one line, with Homebrew, Scoop or Docker, or by hand. The script checks the download and needs no administrator rights.
 
 <div class="opening">
 <h1>Install Rattle</h1>
@@ -22,6 +22,8 @@ cd hello
 cargo-rattle run
 cargo-rattle prove</code></pre>
 <p>The first line lets this terminal find Rattle; new ones do by themselves. <code>run</code> starts the program and proves nothing, <code>prove</code> proves what its contract says. <a href="{{repo}}/blob/{{tag}}/rattle/docs/FIRST-PROOF.md">Your first proof</a> of your own takes about fifteen minutes from here.</p>
+<p>Or with <a href="https://brew.sh">Homebrew</a>, which brings a Python of its own:</p>
+<pre class="line" tabindex="0"><code>brew install rattle-foundation/tap/rattle</code></pre>
 </div>
 </section>
 
@@ -32,13 +34,30 @@ cargo-rattle prove</code></pre>
 <pre class="line" tabindex="0"><code>irm {{url}}/install.ps1 | iex</code></pre>
 <p>In PowerShell 5.1 or 7, on x86-64. You need Python 3.11 or newer. The download is {{windows_size}}. Programs compile and run on Windows, but nothing can be proved there yet: <code>cargo-rattle prove</code> needs Linux. Whether the Linux package works in WSL 2 has not been tried.</p>
 <p>The programs aren’t signed, so Windows may warn you when you start one. Choose “More info”, then “Run anyway”.</p>
+<p>Or with <a href="https://scoop.sh">Scoop</a>. If your Python is from Scoop too, the install prints one more line to run:</p>
+<pre tabindex="0"><code>scoop bucket add rattle https://github.com/rattle-foundation/scoop-bucket
+scoop install rattle</code></pre>
+</div>
+</section>
+
+<section>
+<h2 id="docker">Docker</h2>
+<div class="body">
+<p>With this alias in a Linux shell, <code>cargo-rattle</code> runs in a container, on the folder you are in:</p>
+<pre class="wrap" tabindex="0"><code>alias cargo-rattle='docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/work" ghcr.io/rattle-foundation/rattle cargo-rattle'</code></pre>
+<p>Then the commands are the same as everywhere:</p>
+<pre tabindex="0"><code>cargo-rattle new hello
+cd hello
+cargo-rattle run
+cargo-rattle prove</code></pre>
+<p>The image is for x86-64 with AVX2. The download is about 730 MB, and it takes 4.4 GB on disk, most of it for proofs. <code>ghcr.io/rattle-foundation/rattle:light</code> is about 140 MB: it builds and runs programs but can’t prove them. <a href="https://github.com/rattle-foundation/containers">The page of the images</a> lists all tags and shows how to use one in GitHub Actions.</p>
 </div>
 </section>
 
 <section>
 <h2>Options</h2>
 <div class="body">
-<p>On Linux, give them after <code>sh -s --</code>:</p>
+<p>These are for the two scripts. On Linux, give them after <code>sh -s --</code>:</p>
 <pre class="wrap" tabindex="0"><code>curl -fsSL {{url}}/install.sh | sh -s -- --version {{tag}}
 curl -fsSL {{url}}/install.sh | sh -s -- --uninstall</code></pre>
 <p><code>--no-modify-path</code> leaves your startup files alone, and <code>--help</code> lists the rest. On Windows the same options are <code>-Version</code>, <code>-Uninstall</code>, <code>-NoModifyPath</code> and <code>-Help</code>:</p>
@@ -50,7 +69,9 @@ curl -fsSL {{url}}/install.sh | sh -s -- --uninstall</code></pre>
 <h2>Mac</h2>
 <div class="body">
 <p>There is no compiler for the Mac yet. It is being built inside this project, and <a href="{{repo}}/issues/192">issue 192</a> says who does what. Until then it runs there in a Linux VM.</p>
-<p>The proof checker AnTT comes on its own, for Apple silicon and macOS 11 or newer. It was tested with macOS 15:</p>
+<p>The proof checker AnTT comes on its own, for Apple silicon and macOS 11 or newer. It was tested with macOS 15. With <a href="https://brew.sh">Homebrew</a>:</p>
+<pre class="line" tabindex="0"><code>brew install rattle-foundation/tap/antt</code></pre>
+<p>Or by hand:</p>
 <pre tabindex="0"><code>curl -LO {{repo}}/releases/download/{{tag}}/antt-aarch64-macos.tar.gz
 tar xzf antt-aarch64-macos.tar.gz
 ./antt-aarch64-macos/antt --version</code></pre>
@@ -83,7 +104,7 @@ cd rattle-x86_64-windows
 <section>
 <h2 id="for-tools">For tools</h2>
 <div class="body">
-<p>An installer or an IDE can read <a href="/releases.json">releases.json</a> instead of asking GitHub. It lists every release, newest first, with the facts about each of its four files, so that a tool can download, check and unpack them without a second request.</p>
+<p>An installer or an IDE can read <a href="/releases.json">releases.json</a> instead of asking GitHub. It lists every release, newest first, with the facts about each of its files, so that a tool can download, check and unpack them without a second request.</p>
 <div class="scroll" tabindex="0">
 <table>
 <thead><tr><th scope="col">Field</th><th scope="col">What it holds</th></tr></thead>
@@ -97,8 +118,8 @@ cd rattle-x86_64-windows
 <tr><td><code>page</code></td><td>The address of the release page on GitHub.</td></tr>
 <tr><td><code>artifacts</code></td><td>The files of the release, five in {{release}}.</td></tr>
 <tr><td><code>product</code></td><td><code>rattle</code> or <code>antt</code>.</td></tr>
-<tr><td><code>os</code></td><td><code>linux</code> or <code>windows</code>.</td></tr>
-<tr><td><code>arch</code></td><td><code>x86_64</code>.</td></tr>
+<tr><td><code>os</code></td><td><code>linux</code>, <code>windows</code> or <code>macos</code>.</td></tr>
+<tr><td><code>arch</code></td><td><code>x86_64</code>, or <code>aarch64</code> for Apple silicon.</td></tr>
 <tr><td><code>url</code></td><td>Where to download the file.</td></tr>
 <tr><td><code>file</code></td><td>The file name. It does not change from release to release, only the tag does.</td></tr>
 <tr><td><code>archive</code></td><td><code>tar.xz</code>, <code>tar.gz</code> or <code>zip</code>. Read a <code>.tar.xz</code> with a library, not with <code>tar</code>, which may be missing.</td></tr>
