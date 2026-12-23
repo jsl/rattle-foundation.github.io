@@ -53,6 +53,8 @@ for file in sorted(OUT.rglob("*.html")):
     page.feed(text)
     if "{{" in text:
         errors.append(f"{name}: a {{{{name}}}} was left in the text")
+    if re.search(r"^(<{7}|={7}|>{7})( |$)", text, re.M):
+        errors.append(f"{name}: a merge conflict was left in the text")
     if page.levels.count(1) != 1 or page.levels[0] != 1 or any(b > a + 1 for a, b in zip(page.levels, page.levels[1:])):
         errors.append(f"{name}: headings {page.levels}")
     if not 10 <= len(page.title.strip()) <= 70:
