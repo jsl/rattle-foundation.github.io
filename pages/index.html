@@ -13,7 +13,7 @@ description: Rattle is a Rust-like programming language whose compiler checks a 
 <a class="button" href="/install/">Install</a>
 <a class="second" href="{{repo}}">{{star}}Star on GitHub</a>
 <a class="second" href="{{chat}}">{{talk}}Join the Discord</a>
-<p>Latest release: {{release}}, <span class="whole">{{released}}</span>, for Linux and Windows.</p>
+<p>Latest release: {{release}}, <span class="whole">{{released}}</span>, for Linux and Windows (<a href="/install/#windows">no proofs there</a>).</p>
 </div>
 </div>
 </div>
@@ -34,12 +34,15 @@ description: Rattle is a Rust-like programming language whose compiler checks a 
 <p>The branches are swapped. Nobody wrote a test: the compiler found this case by itself.</p>
 <details>
 <summary>What it prints</summary>
-<pre class="answer"><code>error: `max` has goals that its tactic doesn't prove
+<pre class="answer"><code>…
+     Proving max v0.1.0 (.)
+error: `max` has goals that its tactic doesn't prove
 …
--- The hypotheses hold, and the goal fails, where it asks for … at <b>`known.args.a` = `1`, `known.if-a-b.value` = `0`, `known.args.b` = `0`</b>
+      -- The hypotheses hold, and the goal fails, where it asks for `RattleGenerated.Prelude.◌≥◌ known.if-a-b.value known.args.a`, at <b>`known.args.a` = `1`, `known.if-a-b.value` = `0`, `known.args.b`
+      -- = `0`</b>
 …
-error: the theorem of `hello` failed, so nothing is proved</code></pre>
-<p class="source">From <code>cargo-rattle prove</code> in {{release}}. Three dots stand for lines left out.</p>
+error: the theorem of `max` failed, so nothing is proved</code></pre>
+<p class="source">From <code>cargo-rattle prove</code> in {{release}}, in a package called <code>max</code> that also has a <code>main</code>. Three dots stand for lines left out.</p>
 </details>
 </div>
 <div class="proved">
@@ -50,14 +53,14 @@ error: the theorem of `hello` failed, so nothing is proved</code></pre>
 {
 <span class="changed">    if a &lt; b { b } else { a }</span>}</code></pre>
 <p class="result">Right for every a and b.</p>
-<p>That is 18 quintillion pairs, and none of them had to be tried. The proof took 4.1 seconds.</p>
+<p>That is 18 quintillion pairs, and none of them had to be tried. The proof took 4.0 seconds.</p>
 <details>
 <summary>What it prints</summary>
-<pre class="answer"><code>     Proving hello v0.1.0 (.)
-     Proving the program `hello` as a whole
-      <b>Proved `hello` (5 steps, 4.1s)</b>
-        Made the proved program target/prove/bin/hello</code></pre>
-<p class="source">From <code>cargo-rattle prove</code> in {{release}}, without the note at its end.</p>
+<pre class="answer"><code>     Proving max v0.1.0 (.)
+     Proving the program `max` as a whole
+      <b>Proved `max` (5 steps, 4.0s)</b>
+        Made the proved program target/prove/bin/max</code></pre>
+<p class="source">From <code>cargo-rattle prove</code> in {{release}}, in a package called <code>max</code>. Left out: the first line, and the note at its end.</p>
 </details>
 </div>
 </div>
@@ -92,7 +95,7 @@ error: the theorem of `hello` failed, so nothing is proved</code></pre>
 <h2>News</h2>
 <dl class="news">
 <dt><time datetime="2026-12-23">23 December</time></dt><dd><a href="{{repo}}/releases/tag/v0.1.0-preview.2">Preview 2</a> is half the download, installs with one line, and starts other programs on Linux.</dd>
-<dt><time datetime="2026-12-23">23 December</time></dt><dd><a href="{{repo}}/tree/main/rattle/docs/language">The language reference</a> says what each construct does, with a test behind every statement.</dd>
+<dt><time datetime="2026-12-23">23 December</time></dt><dd><a href="{{repo}}/tree/{{tag}}/rattle/docs/language">The language reference</a> says what each construct does, with a test behind every statement.</dd>
 <dt><time datetime="2026-12-22">22 December</time></dt><dd><a href="{{repo}}/releases/tag/v0.1.0-preview.1">Preview 1</a> is the compiler as a download, so nobody has to build it for hours.</dd>
 </dl>
 </div>
