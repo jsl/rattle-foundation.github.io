@@ -1,0 +1,61 @@
+title: Check an AnTT proof in your browser
+script: /try/try.js
+description: Check a small AnTT proof here, with nothing to install. The proof checker runs in your browser, and your text is sent nowhere. One theorem is right, one is wrong.
+
+<div class="page">
+<div class="opening">
+<h1>Check an AnTT proof in your browser</h1>
+<p class="lede">AnTT is the proof checker beneath Rattle. Here it runs on your device, in a tab, with nothing to install. This page checks AnTT proofs. It does not compile or prove Rattle programs.</p>
+</div>
+</div>
+
+<div class="stage">
+<div class="page">
+<h2>One theorem is right, one is wrong.</h2>
+<p class="lede">Both say something about adding to a natural number <code>n</code>. Load one, press Check, and read what the checker answers.</p>
+
+<div class="try" id="try" data-megabytes="{{try_mb}}">
+<div class="row" role="group" aria-label="Examples">
+<button type="button" class="second" data-example="right">Load the right theorem</button>
+<button type="button" class="second" data-example="wrong">Load the wrong theorem</button>
+</div>
+<label for="source">Your AnTT text</label>
+<textarea id="source" class="editor" rows="9" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off">from std.Nat use ℕ, zero, ◌+◌
+from std.Path use refl, ◌≡◌
+
+add-zero : (n : ℕ) → n + zero ≡ n
+add-zero n = refl
+</textarea>
+<div class="row">
+<button type="button" class="button" id="check">Check</button>
+<button type="button" class="second" id="stop" disabled>Stop</button>
+</div>
+<p class="progress" id="progress" role="status">The first check loads {{try_mb}} MB, once. The browser keeps it.</p>
+<div class="verdict" id="verdict" hidden>
+<p class="result" id="result"></p>
+<p id="meaning"></p>
+<pre class="answer" tabindex="0"><code id="said"></code></pre>
+</div>
+<p class="unsupported" id="unsupported" hidden>This browser cannot run the checker. It needs WebAssembly exceptions, which Chrome has had since version 137, Firefox since 131 and Safari since 18.4. The command line <code>antt</code> does the same work.</p>
+<noscript><p class="unsupported">The checker is a script, and scripts are off in this browser.</p></noscript>
+</div>
+</div>
+</div>
+
+<div class="page">
+<section>
+<h2>What runs here</h2>
+<div class="body">
+<p>The checker is the same program as <code>antt check</code> on the command line, compiled to WebAssembly, with its main kernel. It is not the proved kernel: for a verdict that you rely on, use the installed checker with the proved kernel. It runs in a worker of this tab. Your text is not sent anywhere, and nothing is loaded before you press Check. Then the browser fetches about {{try_mb}} MB, once, and keeps it.</p>
+<p>The standard library comes with the results of an earlier check, and the checker takes them on trust, as the command line does with its cache. What you write is checked in full.</p>
+</div>
+</section>
+
+<section>
+<h2>What no answer means</h2>
+<div class="body">
+<p>Only “Accepted” says that the text is right. The checker has limits: a step limit, a stack of 900 KiB and about 1 GiB of memory. A text that meets one ends in “No verdict”, with the checker’s own words, and the next check starts clean. A limit that is met is never read as a yes.</p>
+<p>Press Stop to end a check that runs too long. It throws the run away and decides nothing.</p>
+</div>
+</section>
+</div>

@@ -5,6 +5,7 @@ released = "22 December 2026"
 tag = "v0.1.0-preview.1"
 linux_size = "643 MB"
 windows_size = "53 MB"
+try_mb = "15"
 
 url = "https://rattle-foundation.github.io"
 repo = "https://github.com/rattle-foundation/rattle"

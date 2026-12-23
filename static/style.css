@@ -1,4 +1,4 @@
-/* One file, no script, nothing from another server.
+/* One file, nothing from another server. The only script is the one of the check page.
    Coral is the colour of the rattle: beside the logo it stands only where the compiler warns. */
 @font-face { font-family: Title; src: url(fonts/title.woff2) format("woff2"); font-weight: 700; font-display: swap; }
 @font-face { font-family: Text; src: url(fonts/text.woff2) format("woff2"); font-weight: 400 700; font-display: swap; }
@@ -229,4 +229,33 @@ footer li a { display: block; padding-block: .5rem; }
 }
 @media (max-width: 22rem) {
   nav ul { gap: 0 .25rem; font-size: .84375rem; }
+}
+
+/* The check page: an editor and its answer, on the stage */
+[hidden] { display: none !important; }
+.stage { --action: #f4f1e9; --action-text: #201e1c; }
+button { font: inherit; cursor: pointer; color: inherit; }
+button.button { border: 0; }
+button.second { background: transparent; }
+button:disabled { opacity: .5; cursor: default; }
+.try { margin-block-start: 2.25rem; max-width: 46rem; }
+.try label { display: block; margin-block-start: 1.5rem; margin-block-end: .5rem; font-weight: 600; }
+.editor {
+  display: block; width: 100%; min-height: 12rem; resize: vertical; tab-size: 4; white-space: pre; overflow: auto;
+  font: 400 .875rem/1.6 var(--code); font-variant-ligatures: none; color: var(--text); background: var(--surface-code);
+  border: 1px solid var(--line); border-radius: 6px; padding: .875rem 1rem;
+}
+.try .row { margin-block-start: 1.5rem; }
+.try .row:first-child { margin-block-start: 0; }
+.try .row .button { padding-inline: 2rem; }
+.progress { min-height: 1.55em; margin-block-start: .75rem; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.verdict { margin-block-start: 1.25rem; }
+.verdict .result { margin-block-start: 0; }
+.verdict.unsettled .result { color: var(--text); }
+.verdict .answer { margin-block-start: 1rem; background: transparent; border-color: var(--line); max-height: 24rem; overflow: auto; }
+.unsupported { margin-block-start: 1.5rem; max-width: 38rem; color: var(--warning); }
+@media (max-width: 34rem) {
+  .editor { font-size: 1rem; margin-inline: -1rem; width: calc(100% + 2rem); border-inline: 0; border-radius: 0; }
+  .verdict .answer { margin-inline: -1rem; }
+  .try .row .button, .try .row .second { flex: 1 1 100%; }
 }

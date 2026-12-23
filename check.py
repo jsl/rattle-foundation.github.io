@@ -19,6 +19,8 @@ class Page(html.parser.HTMLParser):
             self.ids.add(a["id"])
         if tag == "a":
             self.links.append(a["href"])
+        if tag == "script" and "src" in a:
+            scripts.append(a["src"])
         if tag in ("img", "script", "source", "iframe") or tag == "link" and a.get("rel") not in ("canonical",):
             self.loads += [v for k, v in a.items() if k in ("src", "href", "srcset")]
         if tag == "img" and "alt" not in a:
@@ -41,6 +43,9 @@ def exists(address):
     return path.is_file() or (path / "index.html").is_file()
 
 
+# The only script of the site is the one of the check page, which runs the proof checker in a worker of the visitor's tab.
+# Its text goes nowhere: the page loads nothing from another server (checked below), and no other page has a script.
+scripts = []
 outside, titles = set(), {}
 for file in sorted(OUT.rglob("*.html")):
     name, page = file.relative_to(OUT).as_posix(), Page()
@@ -56,6 +61,11 @@ for file in sorted(OUT.rglob("*.html")):
         errors.append(f"{name}: a description of {len(page.meta['description'])} characters")
     if titles.setdefault(page.title, name) != name:
         errors.append(f"{name}: the same title as {titles[page.title]}")
+    if name != "check/index.html" and scripts:
+        errors.append(f"{name}: a script {scripts}")
+    if name == "check/index.html" and scripts != ["/try/try.js"]:
+        errors.append(f"{name}: scripts {scripts}")
+    scripts.clear()
     for it in page.loads:
         if re.match(r"(https?:)?//", it) or not exists(it):
             errors.append(f"{name}: loads {it}")

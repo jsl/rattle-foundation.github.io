@@ -20,7 +20,7 @@ function look(frame, page, width) {
   for (const it of box.querySelectorAll('*')) {
     if (it.closest('svg, pre, .scroll') && !it.matches('pre, .scroll')) continue;
     const r = it.getBoundingClientRect();
-    const bleeds = it.matches('pre') && width <= 544, l = bleeds ? 0 : left, q = bleeds ? width : right;
+    const bleeds = it.matches('pre, .editor') && width <= 544, l = bleeds ? 0 : left, q = bleeds ? width : right;
     if (r.width && (r.right > q + 1 || r.left < l - 1)) say(`sticks out: ${name(it)}`);
     if (it.childNodes.length && [...it.childNodes].some(n => n.nodeType == 3 && n.data.trim()) && parseFloat(view.getComputedStyle(it).fontSize) < 12) say(`small text: ${name(it)}`);
   }
