@@ -182,14 +182,16 @@ if listing:
         if r.get("page") != f"{site['repo']}/releases/tag/{tag}":
             errors.append(f"releases.json {tag}: page")
         arts = r.get("artifacts", [])
-        if sorted((a.get("product"), a.get("os")) for a in arts) != [("antt", "linux"), ("antt", "windows"), ("rattle", "linux"), ("rattle", "windows")]:
-            errors.append(f"releases.json {tag}: not the four files")
+        # Four files, and from preview 2 on AnTT for the Mac as well, if it was ready.
+        kinds = [(a.get("product"), a.get("os")) for a in arts]
+        if sorted(k for k in kinds if k != ("antt", "macos")) != [("antt", "linux"), ("antt", "windows"), ("rattle", "linux"), ("rattle", "windows")] or kinds.count(("antt", "macos")) > 1:
+            errors.append(f"releases.json {tag}: not the four files, or not at most one more for the Mac")
         for a in arts:
             who = f"releases.json {tag} {a.get('file')}"
             if list(a) != FIELDS:
                 errors.append(f"{who}: fields {list(a)}")
                 continue
-            m = re.fullmatch(r"(rattle|antt)-(x86_64)-(linux|windows)\.(tar\.xz|tar\.gz|zip)", a["file"])
+            m = re.fullmatch(r"(rattle|antt)-(x86_64|aarch64)-(linux|windows|macos)\.(tar\.xz|tar\.gz|zip)", a["file"])
             if not m or (a["product"], a["arch"], a["os"], a["archive"]) != m.groups():
                 errors.append(f"{who}: product, arch, os or archive do not fit the file name")
             if a["url"] != f"{site['repo']}/releases/download/{tag}/{a['file']}":
@@ -206,7 +208,7 @@ if listing:
                 errors.append(f"{who}: bin {a['bin']}")
             if not isinstance(a["can_prove"], bool) or a["can_prove"] != (a["product"] == "rattle" and a["os"] == "linux"):
                 errors.append(f"{who}: can_prove")
-            if not isinstance(a["needs"], list) or any(n not in ("avx2", "python>=3.11") for n in a["needs"]):
+            if not isinstance(a["needs"], list) or any(n not in ("avx2", "macos>=11", "python>=3.11") for n in a["needs"]) or (a["os"] == "macos") != ("macos>=11" in a["needs"]):
                 errors.append(f"{who}: needs {a['needs']}")
     # The page "For tools" has to name every field that the file has.
     page = (OUT / "install" / "index.html").read_text(encoding="utf-8")

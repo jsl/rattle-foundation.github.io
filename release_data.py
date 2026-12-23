@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Reads the four files of a release and writes data/releases/TAG.json: python release_data.py TAG "Preview 2" 2026-12-23 FOLDER
+"""Reads the files of a release and writes data/releases/TAG.json: python release_data.py TAG "Preview 2" 2026-12-23 FOLDER
 
-FOLDER holds the four archives and the release's SHA256SUMS. Nothing is typed: sizes, both sums, the folder at the top,
+FOLDER holds the archives (four, and AnTT for the Mac if it is part of the release) and the release's SHA256SUMS. Nothing is typed: sizes, both sums, the folder at the top,
 the programs and whether the package can prove come from the archives themselves, and the sums are compared with SHA256SUMS.
 build.py makes releases.json, release.json and the numbers on the pages from these files."""
 import hashlib, json, pathlib, re, sys, tarfile, zipfile
@@ -33,7 +33,7 @@ def members(path):
 
 
 def artifact(path):
-    m = re.fullmatch(r"(rattle|antt)-(x86_64)-(linux|windows)\.(tar\.xz|tar\.gz|zip)", path.name)
+    m = re.fullmatch(r"(rattle|antt)-(x86_64|aarch64)-(linux|windows|macos)\.(tar\.xz|tar\.gz|zip)", path.name)
     product, arch, os_, archive = m.groups()
     sha256, sha512 = digests(path)
     files = list(members(path))
@@ -54,6 +54,8 @@ def artifact(path):
         needs.append("python>=3.11")
     if product == "rattle" and os_ == "linux":
         needs.insert(0, "avx2")
+    if os_ == "macos":
+        needs.insert(0, "macos>=11")
     return {
         "product": product, "os": os_, "arch": arch, "file": path.name, "archive": archive,
         "bytes": path.stat().st_size, "unpacked_bytes": sum(s for _, s, _ in files),
@@ -70,7 +72,10 @@ def main(tag, name, date, folder):
         sums[n.strip().lstrip("*")] = h
     version = tag.removeprefix("v")
     out = []
-    for f in ("rattle-x86_64-linux", "rattle-x86_64-windows", "antt-x86_64-linux", "antt-x86_64-windows"):
+    names = ["rattle-x86_64-linux", "rattle-x86_64-windows", "antt-x86_64-linux", "antt-x86_64-windows"]
+    names += [f for f in ["antt-aarch64-macos"] if f"{f}.tar.gz" in sums]
+    assert len(sums) == len(names), f"SHA256SUMS lists {sorted(sums)}"
+    for f in names:
         path = next(p for p in folder.iterdir() if p.name.startswith(f + "."))
         a, rel = artifact(path)
         assert a["sha256"] == sums[path.name], f"{path.name}: SHA256SUMS says {sums[path.name]}"
