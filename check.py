@@ -37,7 +37,7 @@ class Page(html.parser.HTMLParser):
 
 
 def exists(address):
-    path = OUT / address.lstrip("/")
+    path = OUT / address.split("?")[0].lstrip("/")
     return path.is_file() or (path / "index.html").is_file()
 
 
