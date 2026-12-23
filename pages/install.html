@@ -1,20 +1,19 @@
 title: Install Rattle on Linux and Windows
-description: Download the Rattle compiler for Linux or Windows, unpack it and run a first program in a few minutes, without building it from source.
+description: Install the Rattle compiler for Linux or Windows with one line, or by hand. It checks the download against two checksums and needs no administrator rights.
 
 <div class="opening">
 <h1>Install Rattle</h1>
-<p class="lede">Rattle comes as an archive for Linux and for Windows. You unpack it and put the folder on your path. There is nothing to build: building the compiler from source takes hours, and you don’t need to.</p>
+<p class="lede">Run one line. It downloads the current release, checks it, and puts it in your home folder. It needs no administrator rights, and it sends nothing anywhere.</p>
 <p>{{release}} is early and has known security bugs. Use it only on code that you trust.</p>
 </div>
 
 <section>
 <h2>Linux</h2>
 <div class="body">
-<p>For x86-64 processors with AVX2. You need Python 3.11 or newer, 4 GB of free disk and no Rust. The download is {{linux_size}}.</p>
-<pre tabindex="0"><code>curl -LO {{repo}}/releases/download/{{tag}}/rattle-x86_64-linux.tar.gz
-tar xzf rattle-x86_64-linux.tar.gz
-export PATH="$PWD/rattle-x86_64-linux:$PATH"
-cargo-rattle new hello
+<pre class="line" tabindex="0"><code>curl -fsSL {{url}}/install.sh | sh</code></pre>
+<p>For x86-64 processors with AVX2. You need Python 3.11 or newer, {{linux_disk}} of free disk and no Rust. The download is {{linux_size}}.</p>
+<p>The script stops if either checksum of the download is wrong, before it unpacks anything. Rattle goes to <code>~/.rattle</code>, and the script says which startup file it adds one line to. Run it again to update: the old version stays, and the script says how to go back.</p>
+<pre tabindex="0"><code>cargo-rattle new hello
 cd hello
 cargo-rattle run</code></pre>
 <p>This compiles the program and starts it. It proves nothing yet, and says so. <a href="{{repo}}/blob/{{tag}}/rattle/docs/FIRST-PROOF.md">Your first proof</a> takes about fifteen minutes from here.</p>
@@ -24,13 +23,20 @@ cargo-rattle run</code></pre>
 <section>
 <h2>Windows</h2>
 <div class="body">
-<p>For x86-64, in PowerShell. The download is {{windows_size}}. Programs compile and run on Windows, but nothing can be proved there yet.</p>
-<pre tabindex="0"><code>curl.exe -LO {{repo}}/releases/download/{{tag}}/rattle-x86_64-windows.zip
-Expand-Archive rattle-x86_64-windows.zip -DestinationPath .
-cd rattle-x86_64-windows
-.\build.cmd hello.rt hello.exe
-.\hello.exe</code></pre>
-<p>The programs aren’t signed, so Windows may warn you. Choose “More info”, then “Run anyway”.</p>
+<pre class="line" tabindex="0"><code>irm {{url}}/install.ps1 | iex</code></pre>
+<p>In PowerShell 5.1 or 7, on x86-64. You need Python 3.11 or newer. The download is {{windows_size}}. Programs compile and run on Windows, but nothing can be proved there yet.</p>
+<p>Rattle goes to <code>%USERPROFILE%\.rattle</code> and its folder to your user PATH, and nothing needs an administrator. The programs aren’t signed, so Windows may warn you when you start one. Choose “More info”, then “Run anyway”.</p>
+</div>
+</section>
+
+<section>
+<h2>Options</h2>
+<div class="body">
+<p>On Linux, give them after <code>sh -s --</code>:</p>
+<pre class="wrap" tabindex="0"><code>curl -fsSL {{url}}/install.sh | sh -s -- --version {{tag}}
+curl -fsSL {{url}}/install.sh | sh -s -- --uninstall</code></pre>
+<p><code>--no-modify-path</code> leaves your startup files alone, and <code>--help</code> lists the rest. On Windows the same options are <code>-Version</code>, <code>-Uninstall</code>, <code>-NoModifyPath</code> and <code>-Help</code>:</p>
+<pre class="wrap" tabindex="0"><code>&amp; ([scriptblock]::Create((irm {{url}}/install.ps1))) -Uninstall</code></pre>
 </div>
 </section>
 
@@ -42,10 +48,23 @@ cd rattle-x86_64-windows
 </section>
 
 <section>
-<h2>Check the download</h2>
+<h2>By hand</h2>
 <div class="body">
-<p>Each release has a file <a href="{{repo}}/releases/download/{{tag}}/SHA256SUMS">SHA256SUMS</a>. Put it beside the archive.</p>
+<p>If you would rather not run a script, this is all it does. On Linux:</p>
+<pre tabindex="0"><code>curl -LO {{repo}}/releases/download/{{tag}}/{{linux_file}}
+tar xf {{linux_file}}
+export PATH="$PWD/rattle-x86_64-linux:$PATH"
+cargo-rattle new hello
+cd hello
+cargo-rattle run</code></pre>
+<p>On Windows, in PowerShell:</p>
+<pre tabindex="0"><code>curl.exe -LO {{repo}}/releases/download/{{tag}}/{{windows_file}}
+Expand-Archive {{windows_file}} -DestinationPath .
+cd rattle-x86_64-windows
+.\build.cmd hello.rt hello.exe
+.\hello.exe</code></pre>
+<p>Each release has a file <a href="{{repo}}/releases/download/{{tag}}/SHA256SUMS">SHA256SUMS</a>. Put it beside the archive and run this in that folder:</p>
 <pre tabindex="0"><code>sha256sum --check --ignore-missing SHA256SUMS</code></pre>
-<p>Nothing is signed. The checksums show that you have the file that was published, not who made it.</p>
+<p>Nothing is signed. The checksums show that you have the file that was published, not who made it. The script compares the same checksum with a second copy that this site keeps, <a href="/release.json">release.json</a>, so that one changed file isn’t enough to fool it.</p>
 </div>
 </section>

@@ -6,6 +6,19 @@ tag = "v0.1.0-preview.1"
 linux_size = "643 MB"
 windows_size = "53 MB"
 
+# The files of the release, for release.json: what install.sh and install.ps1 check a download against.
+# Copy the sizes and hashes from the release's SHA256SUMS and its asset list. "unpacked" is what an archive takes on disk.
+sums_file = "SHA256SUMS"
+linux_file = "rattle-x86_64-linux.tar.gz"
+linux_bytes = 643143811
+linux_sha256 = "0c37609bf1be35d57847300737f10587097c8cf78534f586b3d6f0f667de8325"
+linux_unpacked_bytes = 3200000000
+linux_disk = "4 GB"
+windows_file = "rattle-x86_64-windows.zip"
+windows_bytes = 53477308
+windows_sha256 = "a0dfcbbe0d4941637916777eb5bdad914937d1e0e8b3790d5d16e8a85359fddc"
+windows_unpacked_bytes = 157059890
+
 url = "https://rattle-foundation.github.io"
 repo = "https://github.com/rattle-foundation/rattle"
 siterepo = "https://github.com/rattle-foundation/rattle-foundation.github.io"
