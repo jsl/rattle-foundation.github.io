@@ -285,8 +285,22 @@ function Install-Rattle {
                 Say "Downloading Rattle $name ($tag), $size"
                 $curl = Get-Command curl.exe -ErrorAction SilentlyContinue
                 if ($curl) {
-                    & $curl.Source -fL --retry 3 -# -o $zip "$dl/$tag/$file"
-                    if ($LASTEXITCODE -ne 0) { Stop-Install 'the download failed. Nothing was installed.' }
+                    # curl writes its progress to stderr. Where the caller redirects stderr (2>&1 in Windows PowerShell 5.1),
+                    # each of those lines becomes an error record, and 'Stop' would end the install on the first one.
+                    # So the native call runs under 'Continue', and only its exit status counts.
+                    $flags = @('-fL', '--retry', '3', '-o', $zip)
+                    $quiet = [Console]::IsErrorRedirected -or [Console]::IsOutputRedirected
+                    $keep = $ErrorActionPreference
+                    $ErrorActionPreference = 'Continue'
+                    try {
+                        if ($quiet) { $said = & $curl.Source @flags -sS "$dl/$tag/$file" 2>&1 }
+                        else { & $curl.Source @flags -# "$dl/$tag/$file" }
+                        $code = $LASTEXITCODE
+                    } finally { $ErrorActionPreference = $keep }
+                    if ($code -ne 0) {
+                        $why = if ($said) { (($said | ForEach-Object { "$_" }) -join ' ').Trim() } else { "curl exit $code" }
+                        Stop-Install "the download failed ($why). Nothing was installed."
+                    }
                 } else {
                     $c = New-Object System.Net.WebClient
                     try { $c.DownloadFile("$dl/$tag/$file", $zip) } catch { Stop-Install 'the download failed. Nothing was installed.' } finally { $c.Dispose() }
@@ -348,6 +362,8 @@ function Install-Rattle {
         Say "To remove everything:  & ([scriptblock]::Create((irm $site/install.ps1))) -Uninstall"
     } catch {
         $m = $_.Exception.Message
+        if (-not $m) { $m = "$_" }
+        if (-not $m) { $m = 'something went wrong that has no message (' + $_.FullyQualifiedErrorId + ')' }
         # A run that stopped before it installed anything leaves no folders behind.
         try {
             if ($versions -and (Test-Path -LiteralPath $versions) -and -not (Get-ChildItem -LiteralPath $versions -Force)) { Remove-Item -LiteralPath $versions -Force }

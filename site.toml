@@ -1,24 +1,24 @@
 # Change these with each release, and `changed` whenever a page changes.
 changed = "2026-12-23"
-release = "Preview 1"
-released = "22 December 2026"
-tag = "v0.1.0-preview.1"
-linux_size = "643 MB"
-windows_size = "53 MB"
+release = "Preview 2"
+released = "23 December 2026"
+tag = "v0.1.0-preview.2"
+linux_size = "311 MB"
+windows_size = "54 MB"
 try_mb = "15"
 
 # The files of the release, for release.json: what install.sh and install.ps1 check a download against.
 # Copy the sizes and hashes from the release's SHA256SUMS and its asset list. "unpacked" is what an archive takes on disk.
 sums_file = "SHA256SUMS"
-linux_file = "rattle-x86_64-linux.tar.gz"
-linux_bytes = 643143811
-linux_sha256 = "0c37609bf1be35d57847300737f10587097c8cf78534f586b3d6f0f667de8325"
-linux_unpacked_bytes = 3200000000
+linux_file = "rattle-x86_64-linux.tar.xz"
+linux_bytes = 311148408
+linux_sha256 = "8ee25d608e2894513cc21c19083a9abc9613d7e8909f29948d76d9b2f6425b1b"
+linux_unpacked_bytes = 3469777378
 linux_disk = "4 GB"
 windows_file = "rattle-x86_64-windows.zip"
-windows_bytes = 53477308
-windows_sha256 = "a0dfcbbe0d4941637916777eb5bdad914937d1e0e8b3790d5d16e8a85359fddc"
-windows_unpacked_bytes = 157059890
+windows_bytes = 53563403
+windows_sha256 = "e95c2c5b51b349eba95ea8abd85551b8864b3b355868154a7ff1ec44813cc1ad"
+windows_unpacked_bytes = 157338694
 
 url = "https://rattle-foundation.github.io"
 repo = "https://github.com/rattle-foundation/rattle"
