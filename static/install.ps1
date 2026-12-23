@@ -132,6 +132,9 @@ function Install-Rattle {
             return
         }
 
+        if ($Uninstall) { Say 'Removing the Rattle versions and the PATH entry that this installer added.' }
+        elseif ($NoModifyPath) { Say 'Installing Rattle: downloading from github.com/rattle-foundation/rattle and unpacking into your .rattle folder. Your PATH stays as it is. No administrator.' }
+        else { Say 'Installing Rattle: downloading from github.com/rattle-foundation/rattle, unpacking into your .rattle folder, and adding it to your user PATH. No administrator.' }
         $userHome = if ($env:USERPROFILE) { $env:USERPROFILE } else { [Environment]::GetFolderPath('UserProfile') }
         $rh = if ($env:RATTLE_HOME) { $env:RATTLE_HOME } else { Join-Path $userHome '.rattle' }
         $current = Join-Path $rh 'current'
@@ -195,6 +198,14 @@ function Install-Rattle {
             $unpacked = if ($rel.windows_unpacked_bytes) { [double]$rel.windows_unpacked_bytes } else { 0 }
             $repo = if ($rel.repo) { [string]$rel.repo } else { $repoDefault }
             $sumsName = if ($rel.sums_file) { [string]$rel.sums_file } else { 'SHA256SUMS' }
+            # Nothing from the network is used before it fits a strict pattern, and none of it is ever run as code.
+            if ($tag -cnotmatch '^v?[A-Za-z0-9][A-Za-z0-9._-]{0,63}$') { Stop-Install 'release.json: the tag is not a release name' }
+            if ($name -cnotmatch '^[A-Za-z0-9][A-Za-z0-9 ._-]{0,39}$') { Stop-Install 'release.json: the name has odd characters' }
+            if ($file -cne 'rattle-x86_64-windows.zip') { Stop-Install 'release.json: the archive name is not one that Rattle publishes' }
+            if ($want -cnotmatch '^[0-9a-f]{64}$') { Stop-Install 'release.json: the checksum is not 64 hex digits' }
+            if ($bytes -le 0 -or $bytes -gt 1e12 -or $unpacked -lt 0 -or $unpacked -gt 1e13) { Stop-Install 'release.json: a size is not plausible' }
+            if ($repo -cnotmatch '^https://github\.com/[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$') { Stop-Install 'release.json: the repository is not on github.com' }
+            if ($sumsName -cne 'SHA256SUMS') { Stop-Install 'release.json: the checksum file is not SHA256SUMS' }
         } else {
             $tag = $Version; $name = $Version; $file = ''; $want = ''; $bytes = 0; $unpacked = 0
             $repo = $repoDefault; $sumsName = 'SHA256SUMS'
@@ -228,6 +239,7 @@ function Install-Rattle {
             }
             $sumsHash = Get-Sum $sums $file
             if (-not $sumsHash) { Stop-Install "$sumsName of $tag does not list $file" }
+            if ($sumsHash -cnotmatch '^[0-9a-f]{64}$') { Stop-Install "$sumsName of $tag holds no checksum for $file" }
             if ($want -and $want -ne $sumsHash) {
                 Write-Host "error: the checksum of $file differs between the site and the release:"
                 Write-Host "error:   site:    $want"

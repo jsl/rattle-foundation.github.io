@@ -81,6 +81,14 @@ human() { # BYTES -> "643 MB"
     awk -v b="$1" 'BEGIN { if (b >= 1e9) printf "%.1f GB", b / 1e9; else printf "%d MB", (b + 999999) / 1e6 }'
 }
 
+# matches REGEX VALUE: the whole value, on one line, fits the extended regex. Everything that comes from
+# the network or the environment passes this before it is used, and none of it is ever run as code.
+matches() {
+    case $2 in *'
+'*|"") return 1 ;; esac
+    printf '%s\n' "$2" | grep -Eq "^($1)\$"
+}
+
 python_ok() {
     have python3 && python3 -c 'import sys; sys.exit(0 if sys.version_info >= (3, 11) else 1)' 2>/dev/null
 }
@@ -220,8 +228,19 @@ main() {
 
     [ -n "${HOME:-}" ] || [ -n "${RATTLE_HOME:-}" ] || die "HOME is not set"
     RH=${RATTLE_HOME:-$HOME/.rattle}
+    case $RH in /*) ;; *) die "RATTLE_HOME must be an absolute path" ;; esac
+    case $RH in *'
+'*) die "RATTLE_HOME must not hold a line break" ;; esac
 
-    if [ "$uninstall" = 1 ]; then do_uninstall; return 0; fi
+    if [ "$uninstall" = 1 ]; then
+        say "Removing the Rattle versions in $RH and the lines this installer added to your startup files."
+        do_uninstall; return 0
+    fi
+    if [ "$modify_path" = 1 ]; then
+        say "Installing Rattle: downloading from github.com/rattle-foundation/rattle, unpacking into $RH, and adding one line to your shell's startup files. No root."
+    else
+        say "Installing Rattle: downloading from github.com/rattle-foundation/rattle and unpacking into $RH. Your startup files stay as they are. No root."
+    fi
 
     check_system
 
@@ -258,6 +277,14 @@ main() {
         bytes=$(json_get linux_bytes); unpacked=$(json_get linux_unpacked_bytes)
         repo=$(json_get repo); sums_name=$(json_get sums_file)
         [ -n "$tag" ] && [ -n "$file" ] && [ -n "$want" ] && [ -n "$bytes" ] || die "release.json on the site is not complete"
+        matches 'v?[A-Za-z0-9][A-Za-z0-9._-]{0,63}' "$tag" || die "release.json: the tag is not a release name"
+        matches '[A-Za-z0-9][A-Za-z0-9 ._-]{0,39}' "$name" || die "release.json: the name has odd characters"
+        matches 'rattle-x86_64-linux\.tar\.(gz|xz)' "$file" || die "release.json: the archive name is not one that Rattle publishes"
+        matches '[0-9a-f]{64}' "$want" || die "release.json: the checksum is not 64 hex digits"
+        matches '[0-9]{1,12}' "$bytes" || die "release.json: the size is not a number"
+        [ -z "$unpacked" ] || matches '[0-9]{1,13}' "$unpacked" || die "release.json: the unpacked size is not a number"
+        [ -z "$repo" ] || matches 'https://github\.com/[A-Za-z0-9._-]+/[A-Za-z0-9._-]+' "$repo" || die "release.json: the repository is not on github.com"
+        [ -z "$sums_name" ] || [ "$sums_name" = SHA256SUMS ] || die "release.json: the checksum file is not SHA256SUMS"
     else
         tag=$version name=$version file="" want="" bytes="" unpacked=""
         repo=""; sums_name=SHA256SUMS
@@ -278,6 +305,7 @@ main() {
         for d in "$base"/.tmp-*; do
             [ -d "$d" ] || continue
             p=${d##*.tmp-}
+            matches '[0-9]{1,9}' "$p" || continue
             kill -0 "$p" 2>/dev/null || rm -rf "$d"
         done
 
@@ -293,6 +321,7 @@ main() {
         fi
         sums_hash=$(sums_get "$file")
         [ -n "$sums_hash" ] || die "SHA256SUMS of $tag does not list $file"
+        matches '[0-9a-f]{64}' "$sums_hash" || die "SHA256SUMS of $tag holds no checksum for $file"
         if [ -n "$want" ] && [ "$want" != "$sums_hash" ]; then
             err "the checksum of $file differs between the site and the release:"
             err "  site:    $want"
@@ -302,7 +331,15 @@ main() {
         [ -n "$want" ] || want=$sums_hash
 
         case $file in
-            *.tar.xz) unpack=xz; have xz || die "this release is a .tar.xz and xz is not installed. Install it (package xz or xz-utils) and run this again." ;;
+            *.tar.xz)
+                if have xz; then
+                    unpack=xz
+                elif python3 -c 'import lzma' 2>/dev/null; then
+                    unpack=python
+                    say "xz is not installed, so Python will unpack the archive. That takes longer; the package xz (or xz-utils) is quicker."
+                else
+                    die "this release is a .tar.xz and neither xz nor Python's lzma is available. Install xz (package xz or xz-utils) and run this again."
+                fi ;;
             *.tar.gz|*.tgz) unpack=gzip; have gzip || die "gzip is not installed" ;;
             *) die "do not know how to unpack $file" ;;
         esac
@@ -336,7 +373,15 @@ main() {
 
         say "Unpacking"
         mkdir "$TMP/x"
-        if ! { (cd "$TMP/x" && "$unpack" -dc "$TMP/$file" | tar xf -); }; then
+        if [ "$unpack" = python ]; then
+            (cd "$TMP/x" && python3 -c 'import sys, tarfile
+t = tarfile.open(sys.argv[1])
+t.extractall(".", **({"filter": "data"} if hasattr(tarfile, "data_filter") else {}))' "$TMP/$file")
+        else
+            (cd "$TMP/x" && "$unpack" -dc "$TMP/$file" | tar xf -)
+        fi
+        # shellcheck disable=SC2181 # the two branches above end in the status that matters
+        if [ $? -ne 0 ]; then
             die "the archive could not be unpacked. Nothing was installed."
         fi
         rm -f "$TMP/$file"
