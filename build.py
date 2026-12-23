@@ -28,6 +28,8 @@ def fill(text):
 def page(path):
     head, body = path.read_text(encoding="utf-8").split("\n\n", 1)
     meta = dict(line.split(": ", 1) for line in fill(head).splitlines())
+    if "class=\"page" not in body:
+        body = f'<div class="page">\n{body.strip()}\n</div>'
     here = "/" if path.stem == "index" else f"/{path.stem}/"
     title, about = html.escape(meta["title"]), html.escape(meta["description"])
     links = "".join(f'<li><a href="{to}"{" aria-current=page" if to == here else ""}>{name}</a></li>' for to, name in NAV)
@@ -66,15 +68,14 @@ def page(path):
 {extra}</head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<div class="page">
-<header>
+<header class="page">
 <a class="logo" href="/"><picture><source srcset="/logo-dark.svg" media="(prefers-color-scheme: dark)"><img src="/logo.svg" width="1228" height="330" alt="Rattle, first page"></picture></a>
 <nav aria-label="Main"><ul>{links}</ul></nav>
 </header>
 <main id="main">
 {body.strip()}
 </main>
-<footer>
+<footer class="page">
 <p>An independent project by volunteers. Anthropic created Rattle, and neither runs nor endorses this project.</p>
 <ul>
 <li><a href="{{{{repo}}}}">Star on GitHub</a></li>
@@ -84,7 +85,6 @@ def page(path):
 <li><a href="{{{{siterepo}}}}">Correct this page</a></li>
 </ul>
 </footer>
-</div>
 </body>
 </html>
 """)

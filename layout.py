@@ -12,10 +12,11 @@ MEASURE = """<!doctype html><meta charset="utf-8"><body><script>
 const pages = PAGES, widths = WIDTHS, found = [];
 function look(frame, page, width) {
   const d = frame.contentDocument, view = frame.contentWindow, say = text => found.push(`${page} at ${width}: ${text}`);
-  const box = d.querySelector('.page'), style = view.getComputedStyle(box), edge = box.getBoundingClientRect();
+  if (d.documentElement.scrollWidth > d.documentElement.clientWidth) say(`scrolls sideways, ${d.documentElement.scrollWidth} wide`);
+  for (const box of d.querySelectorAll('.page')) {
+  const style = view.getComputedStyle(box), edge = box.getBoundingClientRect();
   const left = edge.left + parseFloat(style.paddingLeft), right = edge.right - parseFloat(style.paddingRight);
   const name = it => `<${it.tagName.toLowerCase()} class="${it.getAttribute('class') || ''}"> ${it.textContent.trim().slice(0, 30)}`;
-  if (d.documentElement.scrollWidth > d.documentElement.clientWidth) say(`scrolls sideways, ${d.documentElement.scrollWidth} wide`);
   for (const it of box.querySelectorAll('*')) {
     if (it.closest('svg, pre, .scroll') && !it.matches('pre, .scroll')) continue;
     const r = it.getBoundingClientRect();
@@ -30,10 +31,11 @@ function look(frame, page, width) {
   const group = [...box.querySelectorAll('.get > a')].map(it => it.getBoundingClientRect());
   if (group.length && new Set(group.map(r => Math.round(r.width))).size > 1) say('buttons of unequal width');
   if (group.length && width > 544 && width <= 832 && (new Set(group.map(r => Math.round(r.top))).size > 1 || Math.abs(group.at(-1).right - right) > 1)) say('the buttons don\\'t fill their row');
-  for (const it of box.querySelectorAll('.button, .second, nav a')) if (it.getBoundingClientRect().height < 43.5) say(`${it.getBoundingClientRect().height} high to tap: ${name(it)}`);
+  for (const it of box.querySelectorAll('.button, .second, nav a, summary')) if (it.getBoundingClientRect().height < 43.5) say(`${it.getBoundingClientRect().height} high to tap: ${name(it)}`);
   for (const it of box.querySelectorAll('footer li a')) if (it.getBoundingClientRect().height < 36) say(`${it.getBoundingClientRect().height} high to tap: ${name(it)}`);
   if (new Set([...box.querySelectorAll('nav a')].map(it => Math.round(it.getBoundingClientRect().top))).size > 1) say('the menu has two lines');
   for (const it of box.querySelectorAll('.pair pre:first-of-type')) if (width >= 360 && it.scrollWidth > it.clientWidth + 1) say(`the example is cut off by ${it.scrollWidth - it.clientWidth}`);
+  }
 }
 (async () => {
   for (const page of pages) for (const width of widths) {

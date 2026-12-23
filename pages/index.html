@@ -1,6 +1,7 @@
 title: Rattle programming language: write it like Rust, prove that it works
 description: Rattle is a Rust-like programming language whose compiler checks a proof that a function keeps its promise, for every input. Download it for Linux and Windows.
 
+<div class="page">
 <div class="first">
 <div>
 <h1>Write it like Rust.<br>Prove that it works.</h1>
@@ -14,10 +15,12 @@ description: Rattle is a Rust-like programming language whose compiler checks a 
 <p>Latest release: {{release}}, <span class="whole">{{released}}</span>, for Linux and Windows.</p>
 </div>
 </div>
+</div>
 
-<section>
-<h2 class="wide">The same function twice</h2>
-<div class="wide">
+<div class="stage">
+<div class="page">
+<h2>The same function, twice.</h2>
+<p class="lede">The two bold lines are its contract. They promise that the result is at least <code>a</code> and at least <code>b</code>, and that it is one of the two.</p>
 <div class="pair">
 <div class="refused">
 <h3>Refused</h3>
@@ -26,12 +29,17 @@ description: Rattle is a Rust-like programming language whose compiler checks a 
     ensures { (result ≡ a) ⊎ (result ≡ b) }</b>
 {
 <span class="changed">    if a &lt; b { a } else { b }</span>}</code></pre>
+<p class="result">max(1, 0) returns 0.</p>
+<p>The branches are swapped. Nobody wrote a test: the compiler found this case by itself.</p>
+<details>
+<summary>What it prints</summary>
 <pre class="answer"><code>error: `max` has goals that its tactic doesn't prove
 …
 -- The hypotheses hold, and the goal fails, where it asks for … at <b>`known.args.a` = `1`, `known.if-a-b.value` = `0`, `known.args.b` = `0`</b>
 …
 error: the theorem of `hello` failed, so nothing is proved</code></pre>
-<p>The branches are swapped. The checker names a case that breaks the promise: with <span class="whole"><code>a</code> = 1</span> and <span class="whole"><code>b</code> = 0</span>, <code>max</code> returns 0.</p>
+<p class="source">From <code>cargo-rattle prove</code> in {{release}}. Three dots stand for lines left out.</p>
+</details>
 </div>
 <div class="proved">
 <h3>Proved</h3>
@@ -40,53 +48,61 @@ error: the theorem of `hello` failed, so nothing is proved</code></pre>
     ensures { (result ≡ a) ⊎ (result ≡ b) }</b>
 {
 <span class="changed">    if a &lt; b { b } else { a }</span>}</code></pre>
+<p class="result">Right for every a and b.</p>
+<p>That is 18 quintillion pairs, and none of them had to be tried. The proof took 4.1 seconds.</p>
+<details>
+<summary>What it prints</summary>
 <pre class="answer"><code>     Proving hello v0.1.0 (.)
      Proving the program `hello` as a whole
       <b>Proved `hello` (5 steps, 4.1s)</b>
-        Made the proved program target/prove/bin/hello
-…</code></pre>
-<p>This holds for every <code>a</code> and <code>b</code>. There are 18 quintillion pairs of them, and none had to be tried.</p>
+        Made the proved program target/prove/bin/hello</code></pre>
+<p class="source">From <code>cargo-rattle prove</code> in {{release}}, without the note at its end.</p>
+</details>
 </div>
 </div>
-<p class="note">The bold lines are the contract, and the rest is Rust. In a contract <code>×</code> means “and”, <code>⊎</code> means “or”, and <code>≡</code> means “equals”. Below each function stands what <code>cargo-rattle prove</code> answers in {{release}}; three dots mark lines left out.</p>
+<p class="note"><code>×</code> means “and”, <code>⊎</code> means “or”, <code>≡</code> means “equals”.</p>
 </div>
-</section>
+</div>
 
-<section>
-<h2>A short summary</h2>
-<div class="body">
-<dl class="facts">
-<dt>Syntax</dt><dd>Rust’s: ownership, borrowing, traits, generics, closures, <code>async</code></dd>
-<dt>Contracts</dt><dd><code>requires</code> and <code>ensures</code>, written in AnTT, a proof assistant like Agda or Lean</dd>
-<dt>Overflow, bounds</dt><dd>proved absent, so nothing is checked while the program runs</dd>
-<dt>Unsafe code</dt><dd>allowed, and it needs a proof like the rest</dd>
-<dt>Ordinary Rust</dt><dd>a dialect of its own reads <code>.rs</code> files and can prove them safe without contracts</dd>
-<dt>Compiler</dt><dd>written in Rattle, with its own optimizer and code generator</dd>
-<dt>Proofs reach</dt><dd>x86-64 machine code on Linux</dd>
-<dt>Runs on</dt><dd>Linux; Windows, without proofs so far; <a href="{{repo}}#platform-support">ARM64, macOS and WebAssembly are being built</a></dd>
-<dt>License</dt><dd>Apache 2.0</dd>
-<dt>Status</dt><dd>a research preview with <a href="/proofs/">known holes</a> and no audit; please don’t run a bank on it</dd>
-</dl>
+<div class="page">
+<div class="part">
+<h2>How far a proof reaches</h2>
+<ol class="reach">
+<li class="open"><h3>Your code</h3><p class="how">trusted</p><p>The compiler reads your code and its contract into a form of its own. No proof covers this step yet.</p></li>
+<li class="solid"><h3>The machine code</h3><p class="how">proved</p><p>From that form to the bytes of the x86-64 program for Linux, optimizations included.</p></li>
+<li class="open"><h3>The computer</h3><p class="how">tested</p><p>The proof ends at a model of the processor and of Linux, which is compared with real ones.</p></li>
+</ol>
+<p class="more"><a href="/proofs/">What a proof guarantees, and what it doesn’t</a></p>
 </div>
-</section>
 
-<section>
+<div class="part">
+<h2>What it’s like to use</h2>
+<div class="points">
+<div><h3>It reads like Rust</h3><p>Ownership, borrowing, traits, generics, closures and <code>async</code> are where you expect them. <a href="/rust/">What is different</a> fits in a table.</p></div>
+<div><h3>Nothing to check at run time</h3><p>Overflow and bad indices are proved absent before the program starts, so it never has to look for them.</p></div>
+<div><h3>Unsafe code needs a proof too</h3><p>The compiler asks for a proof of every <code>unsafe</code> block, as it does for the rest of your code.</p></div>
+<div><h3>Begin with the Rust you have</h3><p>A <code>.rs</code> file needs no contract, and Rattle can often prove it safe as it is. Contracts come when you want more.</p></div>
+<div><h3>A compiler of its own</h3><p>Written in Rattle, with its own optimizer and code generator. Linux and Windows run it today; <a href="{{repo}}#platform-support">ARM64, macOS and WebAssembly</a> are being built.</p></div>
+<div><h3>Early, and open about it</h3><p>This is a research preview with <a href="/proofs/">known holes</a> and no audit. Please don’t run a bank on it.</p></div>
+</div>
+</div>
+
+<div class="part">
 <h2>News</h2>
-<div class="body">
-<dl class="facts">
-<dt><time datetime="2026-12-23">23 Dec 2026</time></dt><dd><a href="{{repo}}/tree/main/rattle/docs/language">The language reference</a>: what each construct does, with a test behind every statement</dd>
-<dt><time datetime="2026-12-22">22 Dec 2026</time></dt><dd><a href="{{repo}}/releases/tag/v0.1.0-preview.1">Preview 1</a>: the compiler as a download, so nobody has to build it for hours</dd>
+<dl class="news">
+<dt><time datetime="2026-12-23">23 December</time></dt><dd><a href="{{repo}}/tree/main/rattle/docs/language">The language reference</a> says what each construct does, with a test behind every statement.</dd>
+<dt><time datetime="2026-12-22">22 December</time></dt><dd><a href="{{repo}}/releases/tag/v0.1.0-preview.1">Preview 1</a> is the compiler as a download, so nobody has to build it for hours.</dd>
 </dl>
 </div>
-</section>
+</div>
 
-<section>
-<h2>Take part</h2>
-<div class="body">
-<p>A star on GitHub helps other people find Rattle, and the Discord is where questions and plans go. If you want to build along, <a href="{{repo}}/labels/good%20first%20issue">these issues</a> are small and say when they are done.</p>
+<div class="close">
+<div class="page">
+<h2>Come and build it.</h2>
+<p class="lede">Rattle is made by volunteers, in the open. A star helps other people find it, the Discord is where plans are made, and <a href="{{repo}}/labels/good%20first%20issue">these issues</a> are small enough for a first evening.</p>
 <div class="row">
-<a class="second" href="{{repo}}">{{star}}Star on GitHub</a>
+<a class="button" href="{{repo}}">{{star}}Star on GitHub</a>
 <a class="second" href="{{chat}}">{{talk}}Join the Discord</a>
 </div>
 </div>
-</section>
+</div>
