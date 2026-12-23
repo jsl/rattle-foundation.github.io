@@ -90,8 +90,21 @@ def page(path):
 """)
 
 
+def release_json():
+    """What install.sh and install.ps1 read. One "key": value per line, so that a shell can read it with sed."""
+    keys = ["tag", "name", "released", "repo", "sums_file"] + [f"{os}_{k}" for os in ("linux", "windows") for k in ("file", "bytes", "sha256", "unpacked_bytes")]
+    keys.insert(0, "schema")
+    data = {"schema": 1, "name": SITE["release"], **{k: SITE[k] for k in keys if k not in ("schema", "name")}}
+    ordered = {k: data[k] for k in keys}
+    return "{\n" + ",\n".join(f"  {json.dumps(k)}: {json.dumps(v)}" for k, v in ordered.items()) + "\n}\n"
+
+
 def main():
     shutil.copytree(ROOT / "static", OUT, dirs_exist_ok=True)
+    text = release_json()
+    (OUT / "releases").mkdir(exist_ok=True)
+    (OUT / "release.json").write_text(text, encoding="utf-8", newline="\n")
+    (OUT / "releases" / f"{SITE['tag']}.json").write_text(text, encoding="utf-8", newline="\n")
     addresses = []
     for path in sorted((ROOT / "pages").glob("*.html")):
         here, text = page(path)

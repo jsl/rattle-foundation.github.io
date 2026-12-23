@@ -230,3 +230,8 @@ footer li a { display: block; padding-block: .5rem; }
 @media (max-width: 22rem) {
   nav ul { gap: 0 .25rem; font-size: .84375rem; }
 }
+
+/* The one line to install: it wraps on a phone, and still copies as one line */
+pre.line, pre.wrap { white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (min-width: 34rem) { pre.line { font-size: 1rem; } }
+.first pre.line { margin-block-start: 1.5rem; max-width: 38rem; }

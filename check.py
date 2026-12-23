@@ -84,6 +84,49 @@ if "--links" in sys.argv:
         if status != 200:
             errors.append(f"{status}: {it}")
 
+# release.json is what the installers believe: it has to fit site.toml, the pages and the scripts.
+import json, tomllib
+site = tomllib.loads((ROOT / "site.toml").read_text(encoding="utf-8"))
+try:
+    release = json.loads((OUT / "release.json").read_text(encoding="utf-8"))
+except Exception as e:
+    release = {}
+    errors.append(f"release.json: {e}")
+if release:
+    if (OUT / "releases" / f"{release.get('tag')}.json").read_text(encoding="utf-8") != (OUT / "release.json").read_text(encoding="utf-8"):
+        errors.append("releases/TAG.json is not release.json")
+    if release.get("tag") != site["tag"] or release.get("name") != site["release"]:
+        errors.append("release.json: tag or name differs from site.toml")
+    if not release.get("repo", "").startswith("https://github.com/") or release.get("sums_file") != "SHA256SUMS":
+        errors.append("release.json: repo or sums_file")
+    for os_, ext, size in (("linux", (".tar.gz", ".tar.xz"), site["linux_size"]), ("windows", (".zip",), site["windows_size"])):
+        file, sha, n, unpacked = (release.get(f"{os_}_{k}") for k in ("file", "sha256", "bytes", "unpacked_bytes"))
+        if not (isinstance(file, str) and file.startswith(f"rattle-x86_64-{os_}") and file.endswith(ext)):
+            errors.append(f"release.json: {os_}_file {file!r}")
+        if not (isinstance(sha, str) and re.fullmatch(r"[0-9a-f]{64}", sha)):
+            errors.append(f"release.json: {os_}_sha256 is not 64 lower-case hex digits")
+        if not (isinstance(n, int) and isinstance(unpacked, int) and 0 < n < unpacked):
+            errors.append(f"release.json: {os_}_bytes and {os_}_unpacked_bytes")
+        elif f"{round(n / 1e6)} MB" != size:
+            errors.append(f"release.json: {os_}_bytes is {n}, and site.toml says {size}")
+    if isinstance(release.get("linux_bytes"), int) and isinstance(release.get("linux_unpacked_bytes"), int):
+        need = (release["linux_bytes"] + release["linux_unpacked_bytes"]) / 1e9
+        if float(site["linux_disk"].split()[0]) < need:
+            errors.append(f"site.toml: linux_disk is {site['linux_disk']}, and the installer needs {need:.1f} GB")
+    page = (OUT / "install" / "index.html").read_text(encoding="utf-8")
+    for line in (f"curl -fsSL {site['url']}/install.sh | sh", f"irm {site['url']}/install.ps1 | iex", f"releases/download/{site['tag']}/{release.get('linux_file')}"):
+        if line not in page:
+            errors.append(f"install/: the page does not say {line}")
+    # The scripts: plain ASCII, LF, and one call in the last line, so that a cut download runs nothing.
+    for name, last in (("install.sh", 'main "$@"'), ("install.ps1", "Install-Rattle @args")):
+        raw = (OUT / name).read_bytes()
+        if b"\r" in raw or any(b > 127 for b in raw):
+            errors.append(f"{name}: not plain ASCII with LF")
+        if raw.decode("ascii", "replace").rstrip("\n").splitlines()[-1] != last:
+            errors.append(f"{name}: the last line is not {last}")
+        if not raw.endswith(b"\n"):
+            errors.append(f"{name}: no newline at the end")
+
 size = sum(f.stat().st_size for f in OUT.rglob("*") if f.name in ("index.html", "style.css", "logo.svg") and f.parent == OUT) + sum(f.stat().st_size for f in (OUT / "fonts").glob("*.woff2"))
 print(f"{len(titles)} pages, {len(outside)} addresses outside, the first page weighs {size // 1000} kB with all fonts")
 print("\n".join(errors) or "ok")
