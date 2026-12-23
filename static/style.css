@@ -80,6 +80,7 @@ h1 { font-family: Title, Georgia, serif; font-weight: 700; font-size: 2.75rem; l
 .button svg, .second svg { width: 1.125rem; height: 1.125rem; flex: none; }
 @media (hover: hover) { .second:hover { border-color: var(--text); background: var(--surface-code); } }
 .get .second { margin-block-start: .75rem; }
+.whole { white-space: nowrap; }
 .row { display: flex; flex-wrap: wrap; gap: .75rem; }
 .get p { margin-block-start: .75rem; font-size: .9375rem; line-height: 1.45; color: var(--text-secondary); }
 .opening { padding-block: 1.5rem 2.5rem; }
