@@ -69,18 +69,17 @@ h1 { font-family: Title, Georgia, serif; font-weight: 700; font-size: 2.75rem; l
 .by { margin-block-start: 1rem; color: var(--text-secondary); max-width: 38rem; text-wrap: pretty; }
 .get { align-self: end; }
 .button {
-  display: block; padding: .8rem 1rem; border-radius: 6px; background: var(--action); color: var(--action-text);
-  font-size: 1.125rem; font-weight: 600; text-align: center; text-decoration: none;
+  display: flex; align-items: center; justify-content: center; gap: .5rem; padding: .8rem 1rem; border-radius: 6px; background: var(--action); color: var(--action-text);
+  font-size: 1.125rem; font-weight: 600; text-decoration: none;
 }
 @media (prefers-reduced-motion: no-preference) { .button, .second { transition: transform 120ms ease-out; } .button:active, .second:active { transform: scale(.96); } }
 .second {
   display: flex; align-items: center; justify-content: center; gap: .5rem; min-height: 2.75rem; padding: .5rem 1rem;
   border: 1px solid var(--text-secondary); border-radius: 6px; font-weight: 500; text-decoration: none;
 }
-.second svg { width: 1.125rem; height: 1.125rem; flex: none; }
+.button svg, .second svg { width: 1.125rem; height: 1.125rem; flex: none; }
 @media (hover: hover) { .second:hover { border-color: var(--text); background: var(--surface-code); } }
 .get .second { margin-block-start: .75rem; }
-.get p + .second { margin-block-start: 1.25rem; }
 .row { display: flex; flex-wrap: wrap; gap: .75rem; }
 .get p { margin-block-start: .75rem; font-size: .9375rem; line-height: 1.45; color: var(--text-secondary); }
 .opening { padding-block: 1.5rem 2.5rem; }
@@ -151,4 +150,7 @@ footer li a { display: block; padding-block: .5rem; }
   .facts dd { margin-block-end: .75rem; }
   pre { font-size: clamp(.75rem, 3.3vw, .875rem); padding-inline: .625rem; }
   .changed { margin-inline: -.625rem; padding-inline: .625rem; }
+}
+@media (max-width: 22rem) {
+  nav ul { gap: 0 .25rem; font-size: .84375rem; }
 }
