@@ -1,0 +1,21 @@
+    Checking the proof kit of /pkg/rattle-x86_64-linux
+     Proving sumlist v0.1.0 (.)
+     Proving the program `sumlist` as a whole
+      Proved `sumlist` (5 steps, 9.3s)
+        Made the proved program target/prove/bin/sumlist
+note: this rests on this compiler's own checker, which is not itself verified, and on the logic and the standard library's proofs, which are taken from the proof kit, which was checked when it was made. It says that the code meets its contracts (specs/), and nothing about whether they say enough: read them.
+exit 0
+seconds 12.3
+---run
+10
+12000000000
+---status
+sumlist v0.1.0
+
+sumlist (program, 1 file): proved
+  covered by the verdict of `sumlist`
+  proved       sumlist::sum  src/main.rt:5  (contract: ensures, requires, total)
+  no-contract  sumlist::main  src/main.rt:17  (unconfined)
+
+1 proved, 0 proved up to assumptions, 0 unproved, 1 with no contract, 0 foreign
+every proof rests on the compiler, the proof checker and the standard library's contracts (rattle/docs/THREAT_MODEL.md)

@@ -1,0 +1,53 @@
+    Checking the proof kit of /pkg/rattle-x86_64-linux
+     Proving binsearch v0.1.0 (.)
+error: `search` has goals that its tactic doesn't prove
+ --> src/main.rt:6:1
+  |
+6 | pub fn search(items: &[u32], key: u32)
+  | ^
+    given loop-low : search-loop-low → Type κ
+    given loop-low-measure : search-loop-low-measure → ℕ
+      -- search-loop-low is { this-call : ThisCall; args : { items : slice-RefSlice-Value ℕ; key : ℕ; }; items : slice-RefSlice-Value ℕ; key : ℕ; low : ℕ; low-initial : ℕ; high : ℕ; high-initial : ℕ; target : Target; }
+      -- search-loop-low-measure is { args : { items : List ℕ; key : ℕ; }; items : List ℕ; key : ℕ; low : ℕ; high : ℕ; }
+      this-call : ThisCall
+      args : { items : slice-RefSlice-Value ℕ; key : ℕ; }
+      requires : ⟦sorted items.now⟧ where items = args.items
+      target : Target
+      target-width : address_space target ≡ 2 ^ usize_bits
+      ranges : { items-length : (2 * (length args.items.now)) < (address_space target); items-items : EachItem ℕ (λ item. item < (2 ^ 32)) args.items.now; key : args.key < (2 ^ 32); }
+      len-high : { result : ℕ; ensures : { value : ⟦result ≡ length self.now⟧ where self = args.items, result = len-high.result; }; range : len-high.result < (address_space target); }
+      loop-low : { low : ℕ; high : ℕ; invariant : search.loop-low { this-call = this-call; args = args; items = args.items; key = args.key; low = loop-low.low; high = loop-low.high; low-initial = 0; high-initial = len-high.result; target = target; }; }
+      ranges-loop-low : { low : loop-low.low < (address_space target); high : loop-low.high < (address_space target); }
+      loop-low-test : { is : loop-low.low < loop-low.high; }
+      mid : { result : ℕ; is : mid.result ≡ loop-low.low + ((loop-low.high - loop-low.low) / 2); range : mid.result < (address_space target); }
+      element-items : { value : ℕ; is : get_elem? args.items.now mid.result ≡ Some element-items.value; }
+      ranges-items : { value : element-items.value < (2 ^ 32); }
+      if-items-key : { is : args.key ≤ element-items.value; }
+      if-items-key-else-items-key : { is : element-items.value ≤ args.key; }
+      -- no longer known: if-items-key, if-items-key-else-items-key
+      if-items-key : { high : ℕ; low : ℕ; branch :
+      | inl way
+        if-items-key : { is : element-items.value < args.key; }
+        high-is : if-items-key.high ≡ loop-low.high
+        low-is : if-items-key.low ≡ mid.result
+      | inr way
+        if-items-key : { is : args.key ≤ element-items.value; }
+        if-items-key-else-items-key : { is : args.key < element-items.value; }
+        high-is : if-items-key.high ≡ mid.result
+        low-is : if-items-key.low ≡ loop-low.low
+      }
+      ranges-if-items-key : { high; low; }
+    goal loop-low-smaller, line 20 : (search.loop-low-measure { args = { items = args.items.now; key = args.key; }; items = args.items.now; key = args.key; low = if-items-key.low; high = if-items-key.high; }) < (search.loop-low-measure { args = { items = args.items.now; key = args.key; }; items = args.items.now; key = args.key; low = loop-low.low; high = loop-low.high; })
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.binsearch.crate.needs use search-loop-low-smaller-goal
+      pub search-loop-low-smaller {𝓁} : search-loop-low-smaller-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      search-loop-low-smaller known = grind_qf
+
+found 1 error
+error: the theorem of `binsearch` failed, so nothing is proved
+exit 101
+seconds 6.6

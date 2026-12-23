@@ -1,0 +1,20 @@
+    Checking the proof kit of /pkg/rattle-x86_64-linux
+     Proving sorting v0.1.0 (.)
+     Proving the program `sorting` as a whole
+      Proved `sorting` (5 steps, 7.4s)
+        Made the proved program target/prove/bin/sorting
+note: this rests on this compiler's own checker, which is not itself verified, and on the logic and the standard library's proofs, which are taken from the proof kit, which was checked when it was made. It says that the code meets its contracts (specs/), and nothing about whether they say enough: read them.
+exit 0
+seconds 9.7
+---run
+[1, 2, 5, 5, 6, 9]
+---status
+sorting v0.1.0
+
+sorting (program, 1 file): proved
+  covered by the verdict of `sorting`
+  proved       sorting::sort  src/main.rt:6  (contract: ensures, total)
+  no-contract  sorting::main  src/main.rt:26  (unconfined)
+
+1 proved, 0 proved up to assumptions, 0 unproved, 1 with no contract, 0 foreign
+every proof rests on the compiler, the proof checker and the standard library's contracts (rattle/docs/THREAT_MODEL.md)

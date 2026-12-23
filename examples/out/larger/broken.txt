@@ -1,0 +1,36 @@
+    Checking the proof kit of /pkg/rattle-x86_64-linux
+     Proving larger v0.1.0 (.)
+error: `larger` has goals that its tactic doesn't prove
+ --> src/main.rt:2:1
+  |
+2 | pub fn larger(a: u32, b: u32) -> u32
+  | ^
+      this-call : ThisCall
+      args : { a : ℕ; b : ℕ; }
+      ranges : { a : args.a < (2 ^ 32); b : args.b < (2 ^ 32); }
+      if-a-b : { value : ℕ; branch :
+      | inl way
+        if-a-b : { is : args.a < args.b; }
+        value-is : if-a-b.value ≡ args.a
+      | inr way
+        if-a-b : { is : args.b ≤ args.a; }
+        value-is : if-a-b.value ≡ args.b
+      }
+      ranges-if-a-b : { value : if-a-b.value < (2 ^ 32); }
+    goal returns, line 6 : ⟦(result ≥ a) × (result ≥ b)⟧ where a = args.a, b = args.b, result = if-a-b.value
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `RattleGenerated.Prelude.◌≥◌ known.if-a-b.value known.args.a`, at `known.args.a` = `1`, `known.if-a-b.value` = `0`, `known.args.b`
+      -- = `0`
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.larger.crate.needs use larger-returns-goal
+      pub larger-returns {𝓁} : larger-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      larger-returns known = grind_qf
+
+found 1 error
+error: the theorem of `larger` failed, so nothing is proved
+exit 101
+seconds 5.7

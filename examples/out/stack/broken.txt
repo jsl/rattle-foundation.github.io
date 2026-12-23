@@ -1,0 +1,30 @@
+    Checking the proof kit of /pkg/rattle-x86_64-linux
+     Proving stack v0.1.0 (.)
+error: `impl-Stack-push` has goals that its tactic doesn't prove
+  --> src/main.rt:26:5
+   |
+26 |     pub fn push(&mut self, x: u32) -> bool
+   |     ^
+      this-call : ThisCall
+      args : { self : MutValue Stack-Value; x : ℕ; }
+      target : Target
+      target-width : address_space target ≡ 2 ^ usize_bits
+      ranges : { x : args.x < (2 ^ 32); }
+      fields_of-self : { cells : List ℕ; len : ℕ; is : args.self.old ≡ Stack-make-Stack fields_of-self.cells fields_of-self.len; }
+      ranges-fields_of-self : { self-cells-length : length fields_of-self.cells ≡ 8; self-cells-items : EachItem ℕ (λ item. item < (2 ^ 32)) fields_of-self.cells; self-len : fields_of-self.len < (address_space target); }
+      invariant_of-self : Stack-invariant-Stack-as-written fields_of-self.cells fields_of-self.len
+      if-len-gt8 : { is : fields_of-self.len ≤ 8; }
+    goal in_bounds-self-cells, line 41 : fields_of-self.len < 8
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.stack.crate.needs use impl-Stack-push-in_bounds-self-cells-goal
+      pub impl-Stack-push-in_bounds-self-cells {𝓁} : impl-Stack-push-in_bounds-self-cells-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      impl-Stack-push-in_bounds-self-cells known = grind_qf
+
+found 1 error
+error: the theorem of `stack` failed, so nothing is proved
+exit 101
+seconds 3.5

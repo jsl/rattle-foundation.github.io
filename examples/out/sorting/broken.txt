@@ -1,0 +1,62 @@
+    Checking the proof kit of /pkg/rattle-x86_64-linux
+     Proving sorting v0.1.0 (.)
+error: `sort` has goals that its tactic doesn't prove
+ --> src/main.rt:6:1
+  |
+6 | pub fn sort(xs: &mut [u32])
+  | ^
+    given loop-i : sort-loop-i → Type κ
+    given loop-i-measure : sort-loop-i-measure → ℕ
+    given loop-j : sort-loop-j → Type κ
+    given loop-j-measure : sort-loop-j-measure → ℕ
+      -- sort-loop-i is { this-call : ThisCall; args : { xs : slice-MutSlice-Value ℕ; }; xs : slice-MutSlice-Value ℕ; xs-initial : slice-MutSlice-Value ℕ; i : ℕ; i-initial : ℕ; target : Target; }
+      -- sort-loop-i-measure is { args : { xs : List ℕ; }; xs : List ℕ; i : ℕ; }
+      -- sort-loop-j is { this-call : ThisCall; args : { xs : slice-MutSlice-Value ℕ; }; xs : slice-MutSlice-Value ℕ; xs-initial : slice-MutSlice-Value ℕ; i : ℕ; j : ℕ; j-initial : ℕ; target : Target; }
+      -- sort-loop-j-measure is { args : { xs : List ℕ; }; xs : List ℕ; i : ℕ; j : ℕ; }
+      this-call : ThisCall
+      args : { xs : slice-MutSlice-Value ℕ; }
+      target : Target
+      target-width : address_space target ≡ 2 ^ usize_bits
+      ranges : { xs-last_length : length args.xs.new ≡ length args.xs.old; xs-length : (2 * (length args.xs.old)) < (address_space target); xs-items : EachItem ℕ (λ item. item < (2 ^ 32)) args.xs.old; }
+      loop-i : { xs : List ℕ; i : ℕ; xs-keeps_length : length loop-i.xs ≡ length args.xs.old; invariant : sort.loop-i { this-call = this-call; args = args; xs = { old = loop-i.xs; new = args.xs.new; }; i = loop-i.i; xs-initial = args.xs; i-initial = 1; target = target; }; }
+      ranges-loop-i : { xs-length; xs-items; i : loop-i.i < (address_space target); }
+      len : { result : ℕ; ensures : { value : ⟦result ≡ length self.now⟧ where self = { now = loop-i.xs; }, result = len.result; }; range : len.result < (address_space target); }
+      loop-i-test : { is : loop-i.i < len.result; }
+      loop-j : { xs : List ℕ; j : ℕ; xs-keeps_length : length loop-j.xs ≡ length loop-i.xs; invariant : sort.loop-j { this-call = this-call; args = args; xs = { old = loop-j.xs; new = args.xs.new; }; i = loop-i.i; j = loop-j.j; xs-initial = { old = loop-i.xs; new = args.xs.new; }; j-initial = loop-i.i; target = target; }; }
+      ranges-loop-j : { xs-length; xs-items; j : loop-j.j < (address_space target); }
+      if-j-gt0 : { is : 0 < loop-j.j; }
+      element-xs : { value : ℕ; is : get_elem? loop-j.xs (loop-j.j - 1) ≡ Some element-xs.value; }
+      ranges-xs : { value : element-xs.value < (2 ^ 32); }
+      element-xs-2 : { value : ℕ; is : get_elem? loop-j.xs loop-j.j ≡ Some element-xs-2.value; }
+      ranges-xs-2 : { value : element-xs-2.value < (2 ^ 32); }
+      if-xs-xs : { is : element-xs.value < element-xs-2.value; }
+      element-xs-3 : { value : ℕ; is : get_elem? (set loop-j.xs (loop-j.j - 1) element-xs-2.value) loop-j.j ≡ Some element-xs-3.value; }
+      j : { result : ℕ; is : j.result ≡ loop-j.j - 1; range : j.result < (address_space target); }
+    goal loop-j-preserved, line 15 : sort.loop-j { this-call = this-call; args = args; xs = { old = set (set loop-j.xs (loop-j.j - 1) element-xs-2.value) loop-j.j element-xs.value; new = args.xs.new; }; i = loop-i.i; j = j.result; xs-initial = { old = loop-i.xs; new = args.xs.new; }; j-initial = loop-i.i; target = target; }
+      -- no longer known: if-j-gt0, element-xs, ranges-xs, element-xs-2, ranges-xs-2, if-xs-xs, element-xs-3, j
+      not-then-j-gt0 : { branch :
+      | inl way
+        if-j-gt0 : { is : loop-j.j ≤ 0; }
+      | inr way
+        if-j-gt0 : { is : 0 < loop-j.j; }
+        element-xs : { value : ℕ; is : get_elem? loop-j.xs (loop-j.j - 1) ≡ Some element-xs.value; }
+        ranges-xs : { value : element-xs.value < (2 ^ 32); }
+        element-xs-2 : { value : ℕ; is : get_elem? loop-j.xs loop-j.j ≡ Some element-xs-2.value; }
+        ranges-xs-2 : { value : element-xs-2.value < (2 ^ 32); }
+        if-xs-xs : { is : element-xs-2.value ≤ element-xs.value; }
+      }
+      i : { result : ℕ; is : i.result ≡ loop-i.i + 1; range : i.result < (address_space target); }
+    goal loop-i-preserved, line 13 : sort.loop-i { this-call = this-call; args = args; xs = { old = loop-j.xs; new = args.xs.new; }; i = i.result; xs-initial = args.xs; i-initial = 1; target = target; }
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.sorting.crate.needs use sort-loop-j-preserved-goal
+      pub sort-loop-j-preserved {𝓁} : sort-loop-j-preserved-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      sort-loop-j-preserved known = grind_qf
+
+found 1 error
+error: the theorem of `sorting` failed, so nothing is proved
+exit 101
+seconds 7.5

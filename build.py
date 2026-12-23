@@ -13,7 +13,7 @@ SITE = tomllib.loads((ROOT / "site.toml").read_text(encoding="utf-8"))
 URL = SITE["url"]
 # Browsers keep a file for ten minutes. A changed style gets a new address, so a new page never meets an old style.
 STYLE = "/style.css?" + hashlib.sha256((ROOT / "static/style.css").read_bytes()).hexdigest()[:10]
-NAV = [("/install/", "Install"), ("/examples/", "Examples"), ("/check/", "Try"), ("/proofs/", "Proofs"), ("/rust/", "From Rust"), ("/project/", "Project")]
+NAV = [("/install/", "Install"), ("/examples/", "Examples"), ("/check/", "Try"), ("/proofs/", "Proofs"), ("/rust/", '<span class="wide">From </span>Rust'), ("/project/", "Project")]
 
 
 # The mark of Discord is from simpleicons.org (CC0).

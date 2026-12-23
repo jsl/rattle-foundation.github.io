@@ -1,0 +1,34 @@
+    Checking the proof kit of /pkg/rattle-x86_64-linux
+     Proving euclid v0.1.0 (.)
+error: `gcd` has goals that its tactic doesn't prove
+ --> src/main.rt:5:1
+  |
+5 | pub fn gcd(mut a: u64, mut b: u64) -> u64
+  | ^
+    given loop-b : gcd-loop-b → Type κ
+    given loop-b-measure : gcd-loop-b-measure → ℕ
+      -- gcd-loop-b is { this-call : ThisCall; args : { a : ℕ; b : ℕ; }; a : ℕ; a-initial : ℕ; b : ℕ; b-initial : ℕ; }
+      -- gcd-loop-b-measure is { args : { a : ℕ; b : ℕ; }; a : ℕ; b : ℕ; }
+      this-call : ThisCall
+      args : { a : ℕ; b : ℕ; }
+      ranges : { a : args.a < (2 ^ 64); b : args.b < (2 ^ 64); }
+      loop-b : { a : ℕ; b : ℕ; invariant : gcd.loop-b { this-call = this-call; args = args; a = loop-b.a; b = loop-b.b; a-initial = args.a; b-initial = args.b; }; }
+      ranges-loop-b : { a; b; }
+      loop-b-test : { is : ¬ (loop-b.b ≡ 0); }
+      rest : { result : ℕ; is : rest.result ≡ loop-b.a % loop-b.b; range : rest.result < (2 ^ 64); }
+      b : { result : ℕ; is : b.result ≡ rest.result + 1; range : b.result < (2 ^ 64); }
+    goal loop-b-preserved, line 8 : gcd.loop-b { this-call = this-call; args = args; a = loop-b.b; b = b.result; a-initial = args.a; b-initial = args.b; }
+    goal loop-b-smaller, line 8 : (gcd.loop-b-measure { args = { a = args.a; b = args.b; }; a = loop-b.b; b = b.result; }) < (gcd.loop-b-measure { args = { a = args.a; b = args.b; }; a = loop-b.a; b = loop-b.b; })
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.euclid.crate.needs use gcd-loop-b-preserved-goal
+      pub gcd-loop-b-preserved {𝓁} : gcd-loop-b-preserved-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      gcd-loop-b-preserved known = grind_qf
+
+found 1 error
+error: the theorem of `euclid` failed, so nothing is proved
+exit 101
+seconds 5.0

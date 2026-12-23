@@ -281,7 +281,7 @@ main .page > ul li + li { margin-block-start: .5rem; }
 @media (hover: hover) { .tour h2 a:hover { text-decoration: underline; } }
 .tour p { margin-block-start: .25rem; color: var(--text-secondary); max-width: 40rem; text-wrap: pretty; }
 @media (max-width: 34rem) {
-  nav li:last-child { display: none; }
+  nav li:last-child, nav .wide { display: none; }
   .steps ul { grid-template-columns: minmax(0, 1fr); }
   .steps li:last-child { text-align: start; }
   .tour li { grid-template-columns: 2.25rem minmax(0, 1fr); column-gap: .5rem; }

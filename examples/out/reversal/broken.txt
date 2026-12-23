@@ -1,0 +1,43 @@
+    Checking the proof kit of /pkg/rattle-x86_64-linux
+     Proving reversal v0.1.0 (.)
+error: `reverse` has goals that its tactic doesn't prove
+ --> src/main.rt:5:1
+  |
+5 | pub fn reverse(items: &mut [u32])
+  | ^
+    given loop-i : reverse-loop-i → Type κ
+    given loop-i-measure : reverse-loop-i-measure → ℕ
+      -- reverse-loop-i is { this-call : ThisCall; args : { items : slice-MutSlice-Value ℕ; }; items : slice-MutSlice-Value ℕ; items-initial : slice-MutSlice-Value ℕ; n : ℕ; i : ℕ; i-initial : ℕ; target : Target; }
+      -- reverse-loop-i-measure is { args : { items : List ℕ; }; items : List ℕ; n : ℕ; i : ℕ; }
+      this-call : ThisCall
+      args : { items : slice-MutSlice-Value ℕ; }
+      target : Target
+      target-width : address_space target ≡ 2 ^ usize_bits
+      ranges : { items-last_length : length args.items.new ≡ length args.items.old; items-length : (2 * (length args.items.old)) < (address_space target); items-items : EachItem ℕ (λ item. item < (2 ^ 32)) args.items.old; }
+      len-n : { result : ℕ; ensures : { value : ⟦result ≡ length self.now⟧ where self = { now = args.items.old; }, result = len-n.result; }; range : len-n.result < (address_space target); }
+      loop-i : { items : List ℕ; i : ℕ; items-keeps_length : length loop-i.items ≡ length args.items.old; invariant : reverse.loop-i { this-call = this-call; args = args; items = { old = loop-i.items; new = args.items.new; }; n = len-n.result; i = loop-i.i; items-initial = args.items; i-initial = 0; target = target; }; }
+      ranges-loop-i : { items-length; items-items; i : loop-i.i < (address_space target); }
+      loop-i-test : { is : loop-i.i < ((len-n.result / 2) + 1); }
+    goal overflow_sub-j, line 11 : 1 ≤ len-n.result
+      j : { result : ℕ; is : j.result ≡ (len-n.result - 1) - loop-i.i; range : j.result < (address_space target); }
+    goal in_bounds-items, line 12 : loop-i.i < (length loop-i.items)
+      element-items : { value : ℕ; is : get_elem? loop-i.items loop-i.i ≡ Some element-items.value; }
+      ranges-held : { held : element-items.value < (2 ^ 32); }
+      element-items-2 : { value : ℕ; is : get_elem? loop-i.items j.result ≡ Some element-items-2.value; }
+      ranges-items : { value : element-items-2.value < (2 ^ 32); }
+      element-items-3 : { value : ℕ; is : get_elem? (set loop-i.items loop-i.i element-items-2.value) j.result ≡ Some element-items-3.value; }
+      i : { result : ℕ; is : i.result ≡ loop-i.i + 1; range : i.result < (address_space target); }
+    goal loop-i-preserved, line 10 : reverse.loop-i { this-call = this-call; args = args; items = { old = set (set loop-i.items loop-i.i element-items-2.value) j.result element-items.value; new = args.items.new; }; n = len-n.result; i = i.result; items-initial = args.items; i-initial = 0; target = target; }
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.reversal.crate.needs use reverse-overflow_sub-j-goal
+      pub reverse-overflow_sub-j {𝓁} : reverse-overflow_sub-j-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      reverse-overflow_sub-j known = grind_qf
+
+found 1 error
+error: the theorem of `reversal` failed, so nothing is proved
+exit 101
+seconds 5.5

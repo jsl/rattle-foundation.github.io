@@ -1,0 +1,23 @@
+    Checking the proof kit of /pkg/rattle-x86_64-linux
+     Proving rle v0.1.0 (.)
+     Proving the program `rle` as a whole
+      Proved `rle` (5 steps, 6.9s)
+        Made the proved program target/prove/bin/rle
+note: this rests on this compiler's own checker, which is not itself verified, and on the logic and the standard library's proofs, which are taken from the proof kit, which was checked when it was made. It says that the code meets its contracts (specs/), and nothing about whether they say enough: read them.
+exit 0
+seconds 9.4
+---run
+[(97, 3), (98, 1), (99, 2), (100, 4)]
+true
+---status
+rle v0.1.0
+
+rle (program, 1 file): proved
+  covered by the verdict of `rle`
+  proved       rle::encode  src/main.rt:5  (contract: ensures, total)
+  proved       rle::decode  src/main.rt:27  (contract: ensures, total)
+  proved       rle::round_trip  src/main.rt:44  (contract: ensures, total)
+  no-contract  rle::main  src/main.rt:51  (unconfined)
+
+3 proved, 0 proved up to assumptions, 0 unproved, 1 with no contract, 0 foreign
+every proof rests on the compiler, the proof checker and the standard library's contracts (rattle/docs/THREAT_MODEL.md)

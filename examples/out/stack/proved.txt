@@ -1,0 +1,24 @@
+    Checking the proof kit of /pkg/rattle-x86_64-linux
+     Proving stack v0.1.0 (.)
+     Proving the program `stack` as a whole
+      Proved `stack` (5 steps, 4.0s)
+        Made the proved program target/prove/bin/stack
+note: this rests on this compiler's own checker, which is not itself verified, and on the logic and the standard library's proofs, which are taken from the proof kit, which was checked when it was made. It says that the code meets its contracts (specs/), and nothing about whether they say enough: read them.
+exit 0
+seconds 5.8
+---run
+Some(5)
+Some(3)
+None
+---status
+stack v0.1.0
+
+stack (program, 1 file): proved
+  covered by the verdict of `stack`
+  proved       stack::Stack::new  src/main.rt:19  (contract: ensures, total)
+  proved       stack::Stack::push  src/main.rt:26  (contract: ensures, total)
+  proved       stack::Stack::pop  src/main.rt:48  (contract: ensures, total)
+  no-contract  stack::main  src/main.rt:71  (unconfined)
+
+3 proved, 0 proved up to assumptions, 0 unproved, 1 with no contract, 0 foreign
+every proof rests on the compiler, the proof checker and the standard library's contracts (rattle/docs/THREAT_MODEL.md)

@@ -1,0 +1,68 @@
+    Checking the proof kit of /pkg/rattle-x86_64-linux
+     Proving rle v0.1.0 (.)
+error: `encode` has goals that its tactic doesn't prove
+ --> src/main.rt:5:1
+  |
+5 | pub fn encode(input: &[u8])
+  | ^
+    given loop-b : encode-loop-b → Type κ
+      -- encode-loop-b is { this-call : ThisCall; args : { input : slice-RefSlice-Value ℕ; }; input : slice-RefSlice-Value ℕ; runs : vec-Vec-Value (TupleOf (cons ℕ (cons ℕ nil))) alloc-Global-Value; runs-initial : vec-Vec-Value (TupleOf (cons ℕ (cons ℕ nil))) alloc-Global-Value; b-iterator : slice-iter-Iter-Value ℕ; b-iterator-initial : slice-iter-Iter-Value ℕ; target : Target; }
+      this-call : ThisCall
+      args : { input : slice-RefSlice-Value ℕ; }
+      target : Target
+      target-width : address_space target ≡ 2 ^ usize_bits
+      ranges : { input-length : (2 * (length args.input.now)) < (address_space target); input-items : EachItem ℕ (λ item. item < (2 ^ 8)) args.input.now; }
+      new-runs : { result : vec-Vec-Value (TupleOf (cons ℕ (cons ℕ nil))) alloc-Global-Value; ensures : { value : ⟦result ≡ []⟧ where result = new-runs.result; }; range-facts : vec-Vec-facts (TupleOf (cons ℕ (cons ℕ nil))) alloc-Global-Value target (λ item. BothFacts (item.0 < (2 ^ 8)) (item.1 < (address_space target))) (λ item. NoFact) new-runs.result; }
+      into_iter : { result : slice-iter-Iter-Value ℕ; ensures : { value : ⟦into_iter_gives self result⟧ where self = args.input, result = into_iter.result; }; }
+      loop-b : { runs : vec-Vec-Value (TupleOf (cons ℕ (cons ℕ nil))) alloc-Global-Value; b-iterator : slice-iter-Iter-Value ℕ; is-finite : ((slice-iter-impl-Iterator-for-Iter-a-T-members ℕ).remaining.at_most loop-b.b-iterator) < endless; invariant : encode.loop-b { this-call = this-call; args = args; input = args.input; runs = loop-b.runs; b-iterator = loop-b.b-iterator; runs-initial = new-runs.result; b-iterator-initial = into_iter.result; target = target; }; }
+      ranges-loop-b : { runs-facts : vec-Vec-facts (TupleOf (cons ℕ (cons ℕ nil))) alloc-Global-Value target (λ item. BothFacts (item.0 < (2 ^ 8)) (item.1 < (address_space target))) (λ item. NoFact) loop-b.runs; }
+      borrow-next : { new : slice-iter-Iter-Value ℕ; }
+      next : { result : option-Option-Value (RefValue ℕ); ensures : { value : ⟦next_gives self.old result self.new⟧ where self = { old = loop-b.b-iterator; new = borrow-next.new; }, result = next.result; }; range-variants : { Some : (this-field-0 : RefValue ℕ) → (next.result ≡ option-Option-make-Some (RefValue ℕ) this-field-0) → this-field-0.now < (2 ^ 8); }; }
+      in-Some : { field-0 : RefValue ℕ; is : next.result ≡ option-Option-make-Some (RefValue ℕ) in-Some.field-0; }
+      ranges-b : { b : in-Some.field-0.now < (2 ^ 8); }
+      borrow-pop : { new : vec-Vec-Value (TupleOf (cons ℕ (cons ℕ nil))) alloc-Global-Value; }
+      pop : { result : option-Option-Value (TupleOf (cons ℕ (cons ℕ nil))); ensures : ⟦last : result ≡ specs.vec.get_elem? self.old (length self.old - 1); rest : self.new ≡ take (length self.old - 1) self.old; some : result ≡ None → length self.old ≡ 0⟧ where self = { old = loop-b.runs; new = borrow-pop.new; }, result = pop.result; range-variants; }
+      ranges-returned-runs : { runs-facts; }
+      after-match-pop : { runs : vec-Vec-Value (TupleOf (cons ℕ (cons ℕ nil))) alloc-Global-Value; branch :
+      | inl way
+        in-Some-pop : { field-0 : TupleOf (cons ℕ (cons ℕ nil)); is : pop.result ≡ option-Option-make-Some (TupleOf (cons ℕ (cons ℕ nil))) in-Some-pop.field-0; }
+        ranges-value-field-0-field-0 : { value : in-Some-pop.field-0.0 < (2 ^ 8); }
+        if-pop-b : { is : in-Some-pop.field-0.0 ≡ in-Some.field-0.now; }
+        ranges-n : { n : in-Some-pop.field-0.1 < (address_space target); }
+        borrow-push : { new : vec-Vec-Value (TupleOf (cons ℕ (cons ℕ nil))) alloc-Global-Value; }
+        push : { result : ⊤; ensures : { value : ⟦self.new ≡ self.old ++ [ value ]⟧ where self = { old = borrow-pop.new; new = borrow-push.new; }, value = (in-Some-pop.field-0.0, in-Some-pop.field-0.1); }; }
+        ranges-returned-runs-2 : { runs-facts; }
+        runs-is : after-match-pop.runs ≡ borrow-push.new
+      | inr (inl way)
+        -- as in the way before, through ranges-value-field-0-field-0
+        if-pop-b : { is : ¬ (in-Some-pop.field-0.0 ≡ in-Some.field-0.now); }
+        ranges-last : { last-field-1 : in-Some-pop.field-0.1 < (address_space target); }
+        borrow-push-else-pop-b : { new : vec-Vec-Value (TupleOf (cons ℕ (cons ℕ nil))) alloc-Global-Value; }
+        push-else-pop-b : { result : ⊤; ensures : { value : ⟦self.new ≡ self.old ++ [ value ]⟧ where self = { old = borrow-pop.new; new = borrow-push-else-pop-b.new; }, value = in-Some-pop.field-0; }; }
+        ranges-returned-runs-2 : { runs-facts; }
+        borrow-push-else-pop-b-2 : { new : vec-Vec-Value (TupleOf (cons ℕ (cons ℕ nil))) alloc-Global-Value; }
+        push-else-pop-b-2 : { result : ⊤; ensures : { value : ⟦self.new ≡ self.old ++ [ value ]⟧ where self = { old = borrow-push-else-pop-b.new; new = borrow-push-else-pop-b-2.new; }, value = (in-Some.field-0.now, 1); }; }
+        ranges-returned-runs-3 : { runs-facts; }
+        runs-is : after-match-pop.runs ≡ borrow-push-else-pop-b-2.new
+      | inr (inr way)
+        in-None : { is : pop.result ≡ option-Option-make-None (TupleOf (cons ℕ (cons ℕ nil))); }
+        borrow-push-in-None : { new : vec-Vec-Value (TupleOf (cons ℕ (cons ℕ nil))) alloc-Global-Value; }
+        push-in-None : { result : ⊤; ensures : { value : ⟦self.new ≡ self.old ++ [ value ]⟧ where self = { old = borrow-pop.new; new = borrow-push-in-None.new; }, value = (in-Some.field-0.now, 1); }; }
+        ranges-returned-runs-2 : { runs-facts; }
+        runs-is : after-match-pop.runs ≡ borrow-push-in-None.new
+      }
+      ranges-after-match-pop : { runs-facts; }
+    goal loop-b-preserved, line 10 : encode.loop-b { this-call = this-call; args = args; input = args.input; runs = after-match-pop.runs; b-iterator = borrow-next.new; runs-initial = new-runs.result; b-iterator-initial = into_iter.result; target = target; }
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.rle.crate.needs use encode-loop-b-preserved-goal
+      pub encode-loop-b-preserved {𝓁} : encode-loop-b-preserved-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      encode-loop-b-preserved known = grind_qf
+
+found 1 error
+error: the theorem of `rle` failed, so nothing is proved
+exit 101
+seconds 5.6

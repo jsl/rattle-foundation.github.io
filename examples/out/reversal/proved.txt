@@ -1,0 +1,20 @@
+    Checking the proof kit of /pkg/rattle-x86_64-linux
+     Proving reversal v0.1.0 (.)
+     Proving the program `reversal` as a whole
+      Proved `reversal` (5 steps, 6.4s)
+        Made the proved program target/prove/bin/reversal
+note: this rests on this compiler's own checker, which is not itself verified, and on the logic and the standard library's proofs, which are taken from the proof kit, which was checked when it was made. It says that the code meets its contracts (specs/), and nothing about whether they say enough: read them.
+exit 0
+seconds 9.4
+---run
+[5, 4, 3, 2, 1]
+---status
+reversal v0.1.0
+
+reversal (program, 1 file): proved
+  covered by the verdict of `reversal`
+  proved       reversal::reverse  src/main.rt:5  (contract: ensures, total)
+  no-contract  reversal::main  src/main.rt:20  (unconfined)
+
+1 proved, 0 proved up to assumptions, 0 unproved, 1 with no contract, 0 foreign
+every proof rests on the compiler, the proof checker and the standard library's contracts (rattle/docs/THREAT_MODEL.md)

@@ -1,0 +1,21 @@
+    Checking the proof kit of /pkg/rattle-x86_64-linux
+     Proving binsearch v0.1.0 (.)
+     Proving the program `binsearch` as a whole
+      Proved `binsearch` (5 steps, 6.1s)
+        Made the proved program target/prove/bin/binsearch
+note: this rests on this compiler's own checker, which is not itself verified, and on the logic and the standard library's proofs, which are taken from the proof kit, which was checked when it was made. It says that the code meets its contracts (specs/), and nothing about whether they say enough: read them.
+exit 0
+seconds 9.1
+---run
+Some(4)
+None
+---status
+binsearch v0.1.0
+
+binsearch (program, 1 file): proved
+  covered by the verdict of `binsearch`
+  proved       binsearch::search  src/main.rt:6  (contract: ensures, requires, total)
+  no-contract  binsearch::main  src/main.rt:34  (unconfined)
+
+1 proved, 0 proved up to assumptions, 0 unproved, 1 with no contract, 0 foreign
+every proof rests on the compiler, the proof checker and the standard library's contracts (rattle/docs/THREAT_MODEL.md)

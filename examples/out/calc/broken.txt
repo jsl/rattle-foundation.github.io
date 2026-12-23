@@ -1,0 +1,83 @@
+    Checking the proof kit of /pkg/rattle-x86_64-linux
+     Proving calc v0.1.0 (.)
+error: `times` has goals that its tactic doesn't prove
+  --> src/main.rt:63:1
+   |
+63 | fn times(x: Expr, y: Expr) -> Expr
+   | ^
+      this-call : ThisCall
+      args : { x : Expr-Value; y : Expr-Value; }
+      is_num : { result : Bool; ensures : { value : ⟦(result ≡ true) ↔ (e.now ≡ specs.num k)⟧ where e = { now = args.x; }, k = 0, result = is_num.result; }; }
+      after-if-is_num : { value : Expr-Value; x-is_full : Bool; y-is_full : Bool; branch :
+      | inl way
+        after-if-is_num-2 : { branch :
+        | inl way
+          if-is_num : { is : is_num.result ≡ true; }
+        | inr way
+          if-is_num : { is : is_num.result ≡ false; }
+          is_num-else-is_num : { result : Bool; ensures : { value : ⟦(result ≡ true) ↔ (e.now ≡ specs.num k)⟧ where e = { now = args.y; }, k = 0, result = is_num-else-is_num.result; }; }
+          if-is_num-else-is_num : { is : is_num-else-is_num.result ≡ true; }
+        }
+        value-is : after-if-is_num.value ≡ Expr-make-Num 0
+        x-is_full-is : after-if-is_num.x-is_full ≡ true
+        y-is_full-is : after-if-is_num.y-is_full ≡ true
+      | inr way
+        if-is_num : { is : is_num.result ≡ false; }
+        is_num-else-is_num : { result : Bool; ensures : { value : ⟦(result ≡ true) ↔ (e.now ≡ specs.num k)⟧ where e = { now = args.y; }, k = 0, result = is_num-else-is_num.result; }; }
+        if-is_num-else-is_num : { is : is_num-else-is_num.result ≡ false; }
+        is_num-else-is_num-2 : { result : Bool; ensures : { value : ⟦(result ≡ true) ↔ (e.now ≡ specs.num k)⟧ where e = { now = args.x; }, k = 1, result = is_num-else-is_num-2.result; }; }
+        if-is_num-else-is_num-2 : { value : Expr-Value; y-is_full : Bool; branch :
+        | inl way
+          if-is_num-else-is_num-2 : { is : is_num-else-is_num-2.result ≡ true; }
+          value-is : if-is_num-else-is_num-2.value ≡ args.x
+          y-is_full-is : if-is_num-else-is_num-2.y-is_full ≡ true
+        | inr way
+          if-is_num-else-is_num-2 : { is : is_num-else-is_num-2.result ≡ false; }
+          is_num-else-is_num-3 : { result : Bool; ensures : { value : ⟦(result ≡ true) ↔ (e.now ≡ specs.num k)⟧ where e = { now = args.y; }, k = 1, result = is_num-else-is_num-3.result; }; }
+          if-is_num-else-is_num-3 : { value : Expr-Value; y-is_full : Bool; branch :
+          | inl way
+            if-is_num-else-is_num-3 : { is : is_num-else-is_num-3.result ≡ true; }
+            value-is : if-is_num-else-is_num-3.value ≡ args.x
+            y-is_full-is : if-is_num-else-is_num-3.y-is_full ≡ true
+          | inr way
+            if-is_num-else-is_num-3 : { is : is_num-else-is_num-3.result ≡ false; }
+            new : { result : boxed-Box-Value Expr-Value alloc-Global-Value; ensures : { value : ⟦result ≡ value⟧ where value = args.x, result = new.result; }; }
+            new-else-is_num : { result : boxed-Box-Value Expr-Value alloc-Global-Value; ensures : { value : ⟦result ≡ value⟧ where value = args.y, result = new-else-is_num.result; }; }
+            value-is : if-is_num-else-is_num-3.value ≡ Expr-make-Mul new.result new-else-is_num.result
+            y-is_full-is : if-is_num-else-is_num-3.y-is_full ≡ false
+          }
+          value-is : if-is_num-else-is_num-2.value ≡ if-is_num-else-is_num-3.value
+          y-is_full-is : if-is_num-else-is_num-2.y-is_full ≡ if-is_num-else-is_num-3.y-is_full
+        }
+        value-is : after-if-is_num.value ≡ if-is_num-else-is_num-2.value
+        x-is_full-is : after-if-is_num.x-is_full ≡ false
+        y-is_full-is : after-if-is_num.y-is_full ≡ if-is_num-else-is_num-2.y-is_full
+      }
+      if-y : { branch :
+      | inl way
+        if-y : { is : after-if-is_num.y-is_full ≡ true; }
+        drop-y : ⟦dropped self⟧ where self = args.y
+      | inr way
+        if-y : { is : after-if-is_num.y-is_full ≡ false; }
+      }
+      if-x : { branch :
+      | inl way
+        if-x : { is : after-if-is_num.x-is_full ≡ true; }
+        drop-x : ⟦dropped self⟧ where self = args.x
+      | inr way
+        if-x : { is : after-if-is_num.x-is_full ≡ false; }
+      }
+    goal returns, line 79 : ⟦value result ≡ value (specs.mul x y)⟧ where x = args.x, y = args.y, result = after-if-is_num.value
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.calc.crate.needs use times-returns-goal
+      pub times-returns {𝓁} : times-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      times-returns known = grind_qf
+
+found 1 error
+error: the theorem of `calc` failed, so nothing is proved
+exit 101
+seconds 4.8

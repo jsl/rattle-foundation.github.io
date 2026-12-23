@@ -1,0 +1,46 @@
+stack	pop always None, and empties the stack	refused	returns-clause-some
+stack	pop forgets len -= 1	refused	returns-clause-some
+stack	pop returns the wrong cell	refused	returns-clause-some
+stack	push forgets len += 1	refused	returns-clause-room
+stack	push writes the wrong number	refused	returns-clause-room
+stack	full stack says true	refused	returns-clause-full
+overflow	halves each, loses a carry	refused	returns
+overflow	rounds up instead of down	refused	returns
+overflow	one too many	refused	overflow_add-result-2, returns
+inbounds	first instead of last	refused	returns-clause-filled
+inbounds	always None	refused	returns-clause-filled
+larger	the smaller	refused	returns
+larger	always a	refused	returns
+larger	ignores c	refused	returns
+larger	c replaced by a	refused	returns
+sumlist	counts instead of adding	refused	overflow_add-sum, loop-x-preserved
+sumlist	adds twice	refused	overflow_add-sum, loop-x-preserved
+sumlist	one too many	refused	overflow_add-sum-2, returns
+binsearch	never finds	refused	returns-else-items-key-clause-missing
+binsearch	wrong place	refused	returns-else-items-key-clause-found
+binsearch	searches the wrong half	refused	returns-else-items-key-clause-found, loop-low-preserved
+binsearch	claims place 0 when missing	refused	returns-clause-found
+sorting	loses a number	refused	loop-j-preserved
+sorting	stops early	refused	loop-j-init, returns
+sorting	forgets one write	refused	loop-j-preserved
+sorting	sorts downward	refused	loop-j-preserved, loop-i-preserved
+reversal	stops at a quarter	refused	returns
+reversal	forgets one write	refused	loop-i-preserved
+reversal	wrong partner	refused	loop-i-preserved
+numparse	rejects 9	refused	returns-then-c-gt56
+numparse	wrong base	refused	returns-then-value-gt4294967295, loop-c-preserved
+numparse	empty text gives 0	refused	returns
+numparse	limit one too low	refused	returns-then-value-gt4294967294
+rle	forgets to count	refused	loop-b-preserved
+rle	first run twice as long	refused	loop-b-preserved
+rle	decodes one too many	refused	loop-k-preserved, loop-k-smaller
+rle	decodes zeros	refused	loop-k-preserved
+rle	round trip returns nothing	refused	returns
+euclid	wrong step	refused	loop-b-preserved
+euclid	returns b, which is 0	refused	returns
+calc	zero times anything is 1	refused	returns
+calc	0 + y gives 0	refused	returns
+calc	drops a 1 from a sum	refused	returns
+calc	turns numbers into 0	refused	returns
+calc	eval multiplies a sum	refused	returns
+calc	x * 1 gives 1	refused	returns

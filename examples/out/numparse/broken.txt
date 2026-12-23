@@ -1,0 +1,55 @@
+    Checking the proof kit of /pkg/rattle-x86_64-linux
+     Proving numparse v0.1.0 (.)
+error: `parse` has goals that its tactic doesn't prove
+ --> src/main.rt:5:1
+  |
+5 | pub fn parse(text: &[u8]) -> Option<u32>
+  | ^
+    given loop-c : parse-loop-c → Type κ
+      -- parse-loop-c is { this-call : ThisCall; args : { text : slice-RefSlice-Value ℕ; }; text : slice-RefSlice-Value ℕ; value : ℕ; value-initial : ℕ; c-iterator : slice-iter-Iter-Value ℕ; c-iterator-initial : slice-iter-Iter-Value ℕ; target : Target; }
+      this-call : ThisCall
+      args : { text : slice-RefSlice-Value ℕ; }
+      target : Target
+      target-width : address_space target ≡ 2 ^ usize_bits
+      ranges : { text-length : (2 * (length args.text.now)) < (address_space target); text-items : EachItem ℕ (λ item. item < (2 ^ 8)) args.text.now; }
+      len : { result : ℕ; ensures : { value : ⟦result ≡ length self.now⟧ where self = args.text, result = len.result; }; range : len.result < (address_space target); }
+      if-len-eq0 : { is : len.result ≡ 0; }
+      -- no longer known: if-len-eq0
+      if-len-eq0 : { is : ¬ (len.result ≡ 0); }
+      into_iter : { result : slice-iter-Iter-Value ℕ; ensures : { value : ⟦into_iter_gives self result⟧ where self = args.text, result = into_iter.result; }; }
+      loop-c : { value : ℕ; c-iterator : slice-iter-Iter-Value ℕ; is-finite : ((slice-iter-impl-Iterator-for-Iter-a-T-members ℕ).remaining.at_most loop-c.c-iterator) < endless; invariant : parse.loop-c { this-call = this-call; args = args; text = args.text; value = loop-c.value; c-iterator = loop-c.c-iterator; value-initial = 0; c-iterator-initial = into_iter.result; target = target; }; }
+      ranges-loop-c : { value : loop-c.value < (2 ^ 64); }
+      borrow-next : { new : slice-iter-Iter-Value ℕ; }
+      next : { result : option-Option-Value (RefValue ℕ); ensures : { value : ⟦next_gives self.old result self.new⟧ where self = { old = loop-c.c-iterator; new = borrow-next.new; }, result = next.result; }; range-variants : { Some : (this-field-0 : RefValue ℕ) → (next.result ≡ option-Option-make-Some (RefValue ℕ) this-field-0) → this-field-0.now < (2 ^ 8); }; }
+      in-Some : { field-0 : RefValue ℕ; is : next.result ≡ option-Option-make-Some (RefValue ℕ) in-Some.field-0; }
+      ranges-c : { c : in-Some.field-0.now < (2 ^ 8); }
+      after-if-c-lt48-2 : { branch :
+      | inl way
+        if-c-lt48 : { is : in-Some.field-0.now < 48; }
+      | inr way
+        if-c-lt48 : { is : 48 ≤ in-Some.field-0.now; }
+        if-c-gt57 : { is : 57 < in-Some.field-0.now; }
+      }
+      drop-c-iterator : ⟦dropped self⟧ where self = borrow-next.new
+      -- no longer known: after-if-c-lt48-2, drop-c-iterator
+      if-c-lt48 : { is : 48 ≤ in-Some.field-0.now; }
+      if-c-gt57 : { is : in-Some.field-0.now ≤ 57; }
+      value : { result : ℕ; is : value.result ≡ (loop-c.value * 10) + (in-Some.field-0.now - 48); range : value.result < (2 ^ 64); }
+      if-value-gt4294967296 : { is : 4294967296 < value.result; }
+      drop-c-iterator : ⟦dropped self⟧ where self = borrow-next.new
+      -- no longer known: if-value-gt4294967296, drop-c-iterator
+      if-value-gt4294967296 : { is : value.result ≤ 4294967296; }
+    goal loop-c-preserved, line 12 : parse.loop-c { this-call = this-call; args = args; text = args.text; value = value.result; c-iterator = borrow-next.new; value-initial = 0; c-iterator-initial = into_iter.result; target = target; }
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.numparse.crate.needs use parse-loop-c-preserved-goal
+      pub parse-loop-c-preserved {𝓁} : parse-loop-c-preserved-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      parse-loop-c-preserved known = grind_qf
+
+found 1 error
+error: the theorem of `numparse` failed, so nothing is proved
+exit 101
+seconds 5.8

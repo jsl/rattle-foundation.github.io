@@ -1,0 +1,22 @@
+    Checking the proof kit of /pkg/rattle-x86_64-linux
+     Proving euclid v0.1.0 (.)
+     Proving the program `euclid` as a whole
+      Proved `euclid` (5 steps, 6.1s)
+        Made the proved program target/prove/bin/euclid
+note: this rests on this compiler's own checker, which is not itself verified, and on the logic and the standard library's proofs, which are taken from the proof kit, which was checked when it was made. It says that the code meets its contracts (specs/), and nothing about whether they say enough: read them.
+exit 0
+seconds 8.9
+---run
+6
+1
+9
+---status
+euclid v0.1.0
+
+euclid (program, 1 file): proved
+  covered by the verdict of `euclid`
+  proved       euclid::gcd  src/main.rt:5  (contract: ensures, total)
+  no-contract  euclid::main  src/main.rt:17  (unconfined)
+
+1 proved, 0 proved up to assumptions, 0 unproved, 1 with no contract, 0 foreign
+every proof rests on the compiler, the proof checker and the standard library's contracts (rattle/docs/THREAT_MODEL.md)

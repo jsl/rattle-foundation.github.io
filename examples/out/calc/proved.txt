@@ -1,0 +1,25 @@
+    Checking the proof kit of /pkg/rattle-x86_64-linux
+     Proving calc v0.1.0 (.)
+     Proving the program `calc` as a whole
+      Proved `calc` (5 steps, 4.9s)
+        Made the proved program target/prove/bin/calc
+note: this rests on this compiler's own checker, which is not itself verified, and on the logic and the standard library's proofs, which are taken from the proof kit, which was checked when it was made. It says that the code meets its contracts (specs/), and nothing about whether they say enough: read them.
+exit 0
+seconds 7.7
+---run
+13 13
+---status
+calc v0.1.0
+
+calc (program, 1 file): proved
+  covered by the verdict of `calc`
+  proved       calc::eval  src/main.rt:22  (contract: ensures, total)
+  proved       calc::is_num  src/main.rt:33  (contract: ensures, total)
+  proved       calc::plus  src/main.rt:44  (contract: ensures, total)
+  proved       calc::times  src/main.rt:63  (contract: ensures, total)
+  proved       calc::simplify  src/main.rt:84  (contract: ensures, total)
+  no-contract  calc::num  src/main.rt:95
+  no-contract  calc::main  src/main.rt:100  (unconfined)
+
+5 proved, 0 proved up to assumptions, 0 unproved, 2 with no contract, 0 foreign
+every proof rests on the compiler, the proof checker and the standard library's contracts (rattle/docs/THREAT_MODEL.md)

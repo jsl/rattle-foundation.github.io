@@ -1,0 +1,28 @@
+    Checking the proof kit of /pkg/rattle-x86_64-linux
+     Proving inbounds v0.1.0 (.)
+error: `last` has goals that its tactic doesn't prove
+ --> src/main.rt:5:1
+  |
+5 | pub fn last(items: &[u32]) -> Option<u32>
+  | ^
+      this-call : ThisCall
+      args : { items : slice-RefSlice-Value ℕ; }
+      target : Target
+      target-width : address_space target ≡ 2 ^ usize_bits
+      ranges : { items-length : (2 * (length args.items.now)) < (address_space target); items-items : EachItem ℕ (λ item. item < (2 ^ 32)) args.items.now; }
+      len : { result : ℕ; ensures : { value : ⟦result ≡ length self.now⟧ where self = args.items, result = len.result; }; range : len.result < (address_space target); }
+    goal overflow_sub-len, line 14 : 1 ≤ len.result
+    goal in_bounds-items, line 14 : (len.result - 1) < (length args.items.now)
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.inbounds.crate.needs use last-overflow_sub-len-goal
+      pub last-overflow_sub-len {𝓁} : last-overflow_sub-len-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      last-overflow_sub-len known = grind_qf
+
+found 1 error
+error: the theorem of `inbounds` failed, so nothing is proved
+exit 101
+seconds 5.6
