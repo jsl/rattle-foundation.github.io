@@ -3,7 +3,7 @@
 
 pages/NAME.html starts with "key: value" lines, then a blank line, then the page's own HTML.
 {{key}} is replaced from site.toml, so a new release changes one file."""
-import hashlib, html, json, pathlib, re, shutil, tomllib
+import datetime, hashlib, html, json, math, sys, pathlib, re, shutil, tomllib
 
 import examples
 
@@ -11,6 +11,27 @@ ROOT = pathlib.Path(__file__).parent
 OUT = ROOT / "out"
 SITE = tomllib.loads((ROOT / "site.toml").read_text(encoding="utf-8"))
 URL = SITE["url"]
+
+# The files of every release come from data/releases/TAG.json (made by release_data.py from the files themselves). The numbers
+# on the pages, release.json (for install.sh and install.ps1) and releases.json (for tools) are all made from it.
+DATA = {p.stem: json.loads(p.read_text(encoding="utf-8")) for p in sorted((ROOT / "data" / "releases").glob("*.json"))}
+
+
+def _key(rel):
+    return rel["date"], [int(x) if x.isdigit() else x for x in re.split(r"[.-]", rel["version"])]
+
+
+RELEASES = sorted(DATA.values(), key=_key, reverse=True)  # newest first
+CURRENT = DATA[SITE["tag"]]
+SITE["release"] = CURRENT["name"]
+SITE["released"] = datetime.date.fromisoformat(CURRENT["date"]).strftime("%d %B %Y").lstrip("0")
+SITE["sums_file"] = "SHA256SUMS"
+for _os in ("linux", "windows"):
+    _a = next(a for a in CURRENT["artifacts"] if a["product"] == "rattle" and a["os"] == _os)
+    SITE[f"{_os}_file"], SITE[f"{_os}_bytes"], SITE[f"{_os}_sha256"], SITE[f"{_os}_unpacked_bytes"] = _a["file"], _a["bytes"], _a["sha256"], _a["unpacked_bytes"]
+    SITE[f"{_os}_size"] = f"{round(_a['bytes'] / 1e6)} MB"
+    if _os == "linux":  # the archive and what it unpacks to are on disk together for a moment
+        SITE["linux_disk"] = f"{math.ceil((_a['bytes'] + _a['unpacked_bytes']) / 1e9)} GB"
 # Browsers keep a file for ten minutes. A changed style gets a new address, so a new page never meets an old style.
 STYLE = "/style.css?" + hashlib.sha256((ROOT / "static/style.css").read_bytes()).hexdigest()[:10]
 NAV = [("/install/", "Install"), ("/examples/", "Examples"), ("/check/", "Try"), ("/proofs/", "Proofs"), ("/rust/", '<span class="wide">From&nbsp;</span>Rust'), ("/project/", "Project")]
@@ -105,21 +126,36 @@ def render(meta, body, here, is404=False):
 """)
 
 
-def release_json():
+def release_json(rel):
     """What install.sh and install.ps1 read. One "key": value per line, so that a shell can read it with sed."""
-    keys = ["tag", "name", "released", "repo", "sums_file"] + [f"{os}_{k}" for os in ("linux", "windows") for k in ("file", "bytes", "sha256", "unpacked_bytes")]
-    keys.insert(0, "schema")
-    data = {"schema": 1, "name": SITE["release"], **{k: SITE[k] for k in keys if k not in ("schema", "name")}}
-    ordered = {k: data[k] for k in keys}
-    return "{\n" + ",\n".join(f"  {json.dumps(k)}: {json.dumps(v)}" for k, v in ordered.items()) + "\n}\n"
+    f = {os_: next(a for a in rel["artifacts"] if a["product"] == "rattle" and a["os"] == os_) for os_ in ("linux", "windows")}
+    data = {"schema": 1, "tag": rel["tag"], "name": rel["name"], "released": datetime.date.fromisoformat(rel["date"]).strftime("%d %B %Y").lstrip("0"),
+            "repo": SITE["repo"], "sums_file": "SHA256SUMS"}
+    for os_, a in f.items():
+        data |= {f"{os_}_file": a["file"], f"{os_}_bytes": a["bytes"], f"{os_}_sha256": a["sha256"], f"{os_}_unpacked_bytes": a["unpacked_bytes"]}
+    return "{\n" + ",\n".join(f"  {json.dumps(k)}: {json.dumps(v)}" for k, v in data.items()) + "\n}\n"
+
+
+def releases_json():
+    """What tools read instead of GitHub's API: every release, newest first, with the facts about each file. Fields are only ever added."""
+    out = []
+    for rel in RELEASES:
+        base = f"{SITE['repo']}/releases/download/{rel['tag']}"
+        arts = [{"product": a["product"], "os": a["os"], "arch": a["arch"], "url": f"{base}/{a['file']}", "file": a["file"], "archive": a["archive"],
+                 "bytes": a["bytes"], "unpacked_bytes": a["unpacked_bytes"], "sha256": a["sha256"], "sha512": a["sha512"], "folder": a["folder"],
+                 "bin": a["bin"], "can_prove": a["can_prove"], "needs": a["needs"]} for a in rel["artifacts"]]
+        out.append({"version": rel["version"], "tag": rel["tag"], "date": rel["date"], "preview": "preview" in rel["version"],
+                    "page": f"{SITE['repo']}/releases/tag/{rel['tag']}", "artifacts": arts})
+    return json.dumps({"schema": 1, "releases": out}, indent=2) + "\n"
 
 
 def main():
     shutil.copytree(ROOT / "static", OUT, dirs_exist_ok=True, ignore=None if TRY else shutil.ignore_patterns("try"))
-    text = release_json()
     (OUT / "releases").mkdir(exist_ok=True)
-    (OUT / "release.json").write_text(text, encoding="utf-8", newline="\n")
-    (OUT / "releases" / f"{SITE['tag']}.json").write_text(text, encoding="utf-8", newline="\n")
+    (OUT / "release.json").write_text(release_json(CURRENT), encoding="utf-8", newline="\n")
+    for rel in RELEASES:
+        (OUT / "releases" / f"{rel['tag']}.json").write_text(release_json(rel), encoding="utf-8", newline="\n")
+    (OUT / "releases.json").write_text(releases_json(), encoding="utf-8", newline="\n")
     addresses = []
     for path in sorted((ROOT / "pages").glob("*.html")):
         if path.stem == "check" and not TRY:

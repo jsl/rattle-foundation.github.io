@@ -1,0 +1,85 @@
+{
+  "version": "0.1.0-preview.1",
+  "tag": "v0.1.0-preview.1",
+  "name": "Preview 1",
+  "date": "2026-12-22",
+  "artifacts": [
+    {
+      "product": "rattle",
+      "os": "linux",
+      "arch": "x86_64",
+      "file": "rattle-x86_64-linux.tar.gz",
+      "archive": "tar.gz",
+      "bytes": 643143811,
+      "unpacked_bytes": 3399921495,
+      "sha256": "0c37609bf1be35d57847300737f10587097c8cf78534f586b3d6f0f667de8325",
+      "sha512": "67cde93ccbef6e209a0a7d4ff20855e2a2be1bb4ff609695dec4396943b069e5f4402059bdad8efd8538da7c7796304a4b2389070034f825555bf1a7efa05ee3",
+      "folder": "rattle-x86_64-linux",
+      "bin": {
+        "rattle": "rattle",
+        "cargo-rattle": "cargo-rattle"
+      },
+      "can_prove": true,
+      "needs": [
+        "avx2",
+        "python>=3.11"
+      ]
+    },
+    {
+      "product": "rattle",
+      "os": "windows",
+      "arch": "x86_64",
+      "file": "rattle-x86_64-windows.zip",
+      "archive": "zip",
+      "bytes": 53477308,
+      "unpacked_bytes": 157059890,
+      "sha256": "a0dfcbbe0d4941637916777eb5bdad914937d1e0e8b3790d5d16e8a85359fddc",
+      "sha512": "5de612c345135f8934ebaa6c427ab751809a5b73ea376c23056ed43676bbb983697cabd2df74c4bbfc09b9b87495d5f8700e70760c221238ee477a9ab78dad1d",
+      "folder": "rattle-x86_64-windows",
+      "bin": {
+        "rattle": "rattle.exe",
+        "cargo-rattle": "cargo-rattle.exe"
+      },
+      "can_prove": false,
+      "needs": [
+        "python>=3.11"
+      ]
+    },
+    {
+      "product": "antt",
+      "os": "linux",
+      "arch": "x86_64",
+      "file": "antt-x86_64-linux.tar.gz",
+      "archive": "tar.gz",
+      "bytes": 28316934,
+      "unpacked_bytes": 70022377,
+      "sha256": "c3641f5cc7fbe2c91e6b19442bd61914238f4f9a6b73479faa7fa15ec9bca443",
+      "sha512": "59b79dbe0d5fb6e356b9e3f0ee0165e35a76d1c6cc93731108e232e45fcb624d1520cd9d43d2eedf5d58c5a740afffe9d434e00dc02924377034e4b5679e8afc",
+      "folder": "antt-x86_64-linux",
+      "bin": {
+        "antt": "antt",
+        "antt-core": "antt-core"
+      },
+      "can_prove": false,
+      "needs": []
+    },
+    {
+      "product": "antt",
+      "os": "windows",
+      "arch": "x86_64",
+      "file": "antt-x86_64-windows.zip",
+      "archive": "zip",
+      "bytes": 28899226,
+      "unpacked_bytes": 71444438,
+      "sha256": "a2fef0d53804a91dca2da735be0d5813298d355e1e0504d35c2a5b06c6009dda",
+      "sha512": "b27980e6a433e01f6cd0df2f4dfa1c528065d3a28c5007a528c3beb0bb8d2c45ba34416530fe8de0d26c006a5a04c48b73af2a23487b3539d6e11f76de41a389",
+      "folder": "antt-x86_64-windows",
+      "bin": {
+        "antt": "antt.exe",
+        "antt-core": "antt-core.exe"
+      },
+      "can_prove": false,
+      "needs": []
+    }
+  ]
+}

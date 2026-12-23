@@ -73,3 +73,40 @@ cd rattle-x86_64-windows
 <p>Nothing is signed. The checksums show that you have the file that was published, not who made it. The script compares the same checksum with a second copy that this site keeps, <a href="/release.json">release.json</a>, so that one changed file isn’t enough to fool it.</p>
 </div>
 </section>
+
+<section>
+<h2 id="for-tools">For tools</h2>
+<div class="body">
+<p>An installer or an IDE can read <a href="/releases.json">releases.json</a> instead of asking GitHub. It lists every release, newest first, with the facts about each of its four files, so that a tool can download, check and unpack them without a second request.</p>
+<div class="scroll" tabindex="0">
+<table>
+<thead><tr><th scope="col">Field</th><th scope="col">What it holds</th></tr></thead>
+<tbody>
+<tr><td><code>schema</code></td><td>The version of this layout. Today it is <code>1</code>.</td></tr>
+<tr><td><code>releases</code></td><td>All releases, newest first.</td></tr>
+<tr><td><code>version</code></td><td>The version of the release, as in the <code>VERSION</code> file of each package, for example <code>0.1.0-preview.2</code>.</td></tr>
+<tr><td><code>tag</code></td><td>The Git tag of the release, <code>v</code> and then the version.</td></tr>
+<tr><td><code>date</code></td><td>The day of the release, as <code>YYYY-MM-DD</code>.</td></tr>
+<tr><td><code>preview</code></td><td><code>true</code> while the release is a preview.</td></tr>
+<tr><td><code>page</code></td><td>The address of the release page on GitHub.</td></tr>
+<tr><td><code>artifacts</code></td><td>The four files of the release.</td></tr>
+<tr><td><code>product</code></td><td><code>rattle</code> or <code>antt</code>.</td></tr>
+<tr><td><code>os</code></td><td><code>linux</code> or <code>windows</code>.</td></tr>
+<tr><td><code>arch</code></td><td><code>x86_64</code>.</td></tr>
+<tr><td><code>url</code></td><td>Where to download the file.</td></tr>
+<tr><td><code>file</code></td><td>The file name. It does not change from release to release, only the tag does.</td></tr>
+<tr><td><code>archive</code></td><td><code>tar.xz</code>, <code>tar.gz</code> or <code>zip</code>. Read a <code>.tar.xz</code> with a library, not with <code>tar</code>, which may be missing.</td></tr>
+<tr><td><code>bytes</code></td><td>The size of the file.</td></tr>
+<tr><td><code>unpacked_bytes</code></td><td>The size of everything in it, once unpacked.</td></tr>
+<tr><td><code>sha256</code></td><td>The SHA-256 of the file, 64 lower-case hex digits.</td></tr>
+<tr><td><code>sha512</code></td><td>The SHA-512 of the file, 128 lower-case hex digits.</td></tr>
+<tr><td><code>folder</code></td><td>The one folder at the top of the archive.</td></tr>
+<tr><td><code>bin</code></td><td>The programs in it, each with its path below <code>folder</code>, for example <code>"cargo-rattle": "cargo-rattle"</code>.</td></tr>
+<tr><td><code>can_prove</code></td><td><code>true</code> if the package holds the proof kit. Only the Linux package of Rattle does.</td></tr>
+<tr><td><code>needs</code></td><td>What the machine needs: <code>avx2</code> for the processor, <code>python&gt;=3.11</code> for <code>cargo-rattle</code>. The list is empty if nothing is needed.</td></tr>
+</tbody>
+</table>
+</div>
+<p>Fields are only ever added, so ignore the ones you do not know. A field that is there for one file is there for all of them. The file <a href="{{repo}}/blob/main/rattle/docs/package-layout.md">package-layout.md</a> describes what is inside the archives and what will not change.</p>
+</div>
+</section>

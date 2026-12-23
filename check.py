@@ -95,8 +95,9 @@ if "--links" in sys.argv:
             errors.append(f"{status}: {it}")
 
 # The /try/ page: with the switch off, nothing of it may be left; with it on, the two files have to be the ones that try-files.txt names.
-import hashlib, json, tomllib
-site = tomllib.loads((ROOT / "site.toml").read_text(encoding="utf-8"))
+import hashlib, json
+import build  # the numbers of the current release are made from data/releases/ there
+site = build.SITE
 if site.get("try", True):
     for line in (ROOT / "try-files.txt").read_text(encoding="utf-8").splitlines():
         if not line.strip() or line.startswith("#"):
@@ -154,6 +155,64 @@ if release:
             errors.append(f"{name}: the last line is not {last}")
         if not raw.endswith(b"\n"):
             errors.append(f"{name}: no newline at the end")
+
+# releases.json is what tools believe instead of GitHub's API: every release, newest first, the same fields for all eight files.
+try:
+    listing = json.loads((OUT / "releases.json").read_text(encoding="utf-8"))
+except Exception as e:
+    listing = {}
+    errors.append(f"releases.json: {e}")
+if listing:
+    FIELDS = ["product", "os", "arch", "url", "file", "archive", "bytes", "unpacked_bytes", "sha256", "sha512", "folder", "bin", "can_prove", "needs"]
+    if listing.get("schema") != 1 or list(listing) != ["schema", "releases"]:
+        errors.append("releases.json: schema")
+    rels = listing.get("releases", [])
+    if [r.get("tag") for r in rels] != [r["tag"] for r in build.RELEASES] or not rels:
+        errors.append("releases.json: the releases are not all there, newest first")
+    if rels and rels[0]["tag"] != site["tag"]:
+        errors.append("releases.json: the newest release is not the tag of site.toml")
+    for r in rels:
+        tag = r.get("tag", "?")
+        if list(r) != ["version", "tag", "date", "preview", "page", "artifacts"]:
+            errors.append(f"releases.json {tag}: fields {list(r)}")
+        if r.get("tag") != "v" + str(r.get("version")) or not re.fullmatch(r"\d{4}-\d\d-\d\d", str(r.get("date"))) or r.get("preview") is not True:
+            errors.append(f"releases.json {tag}: version, date or preview")
+        if r.get("page") != f"{site['repo']}/releases/tag/{tag}":
+            errors.append(f"releases.json {tag}: page")
+        arts = r.get("artifacts", [])
+        if sorted((a.get("product"), a.get("os")) for a in arts) != [("antt", "linux"), ("antt", "windows"), ("rattle", "linux"), ("rattle", "windows")]:
+            errors.append(f"releases.json {tag}: not the four files")
+        for a in arts:
+            who = f"releases.json {tag} {a.get('file')}"
+            if list(a) != FIELDS:
+                errors.append(f"{who}: fields {list(a)}")
+                continue
+            m = re.fullmatch(r"(rattle|antt)-(x86_64)-(linux|windows)\.(tar\.xz|tar\.gz|zip)", a["file"])
+            if not m or (a["product"], a["arch"], a["os"], a["archive"]) != m.groups():
+                errors.append(f"{who}: product, arch, os or archive do not fit the file name")
+            if a["url"] != f"{site['repo']}/releases/download/{tag}/{a['file']}":
+                errors.append(f"{who}: url")
+            if not (isinstance(a["bytes"], int) and isinstance(a["unpacked_bytes"], int) and 0 < a["bytes"] < a["unpacked_bytes"]):
+                errors.append(f"{who}: bytes and unpacked_bytes")
+            if not re.fullmatch(r"[0-9a-f]{64}", a["sha256"]) or not re.fullmatch(r"[0-9a-f]{128}", a["sha512"]):
+                errors.append(f"{who}: sha256 or sha512 is not lower-case hex of the right length")
+            if a["folder"] != a["file"].split(".")[0]:
+                errors.append(f"{who}: folder")
+            exe = ".exe" if a["os"] == "windows" else ""
+            want = ["rattle", "cargo-rattle"] if a["product"] == "rattle" else ["antt", "antt-core"]
+            if not all(a["bin"].get(n) == n + exe for n in want) or any(not isinstance(v, str) or v.startswith("/") or ".." in v for v in a["bin"].values()):
+                errors.append(f"{who}: bin {a['bin']}")
+            if not isinstance(a["can_prove"], bool) or a["can_prove"] != (a["product"] == "rattle" and a["os"] == "linux"):
+                errors.append(f"{who}: can_prove")
+            if not isinstance(a["needs"], list) or any(n not in ("avx2", "python>=3.11") for n in a["needs"]):
+                errors.append(f"{who}: needs {a['needs']}")
+    # The page "For tools" has to name every field that the file has.
+    page = (OUT / "install" / "index.html").read_text(encoding="utf-8")
+    for name in ["schema", "releases", "version", "tag", "date", "preview", "page", "artifacts"] + FIELDS:
+        if f"<code>{name}</code>" not in page:
+            errors.append(f"install/: the part For tools does not name the field {name}")
+    if 'href="/releases.json"' not in page or "package-layout.md" not in page:
+        errors.append("install/: the part For tools needs the links to releases.json and package-layout.md")
 
 size = sum(f.stat().st_size for f in OUT.rglob("*") if f.name in ("index.html", "style.css", "logo.svg") and f.parent == OUT) + sum(f.stat().st_size for f in (OUT / "fonts").glob("*.woff2"))
 print(f"{len(titles)} pages, {len(outside)} addresses outside, the first page weighs {size // 1000} kB with all fonts")
