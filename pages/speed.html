@@ -64,7 +64,7 @@ description: Rattle against Rust on eight programs: how long a build takes, how 
 <p class="chart-key">Against Rust built to do the same work. Hollow: Rattle is level or faster. Filled: slower. The numbers are the table’s second column; the third column has the fastest Rust build of each row.</p>
 <div class="scroll" tabindex="0">
 <table>
-<thead><tr><th scope="col">Program</th><th scope="col">Rattle ÷ Rust, same work</th><th scope="col">Rattle ÷ fastest Rust</th><th scope="col">Rust, default</th><th scope="col">Rust, same work</th><th scope="col">Rust, same work, LTO</th><th scope="col">Rattle, -O3</th></tr></thead>
+<thead><tr><th scope="col">Program</th><th scope="col">Rattle ÷ Rust, same work</th><th scope="col">Rattle ÷ fastest Rust</th><th scope="col">Rust, default</th><th scope="col">Rust, same work</th><th scope="col">Rust, same work, LTO</th><th scope="col">Rattle, <span class="whole">-O3</span></th></tr></thead>
 <tbody>
 <tr><th scope="row"><code>binary_trees</code></th><td><b>0.57</b></td><td>0.64 (v3 + LTO)</td><td>0.448</td><td>0.465</td><td>0.431</td><td>0.264</td></tr>
 <tr><th scope="row"><code>wordcount</code></th><td><b>0.75</b></td><td>0.77 (same work + LTO)</td><td>0.134</td><td>0.133</td><td>0.13</td><td>0.1</td></tr>
@@ -142,7 +142,7 @@ description: Rattle against Rust on eight programs: how long a build takes, how 
 <p>The executable of <code>rattle build -O3</code> and of <code>cargo build --release</code>. “Stripped” is after <code>strip</code>. Rust’s stripped size divided by Rattle’s, geometric mean over the programs: 1.80.</p>
 <div class="scroll" tabindex="0">
 <table>
-<thead><tr><th scope="col">Program</th><th scope="col">Rattle, -O3</th><th scope="col">Rust, release</th><th scope="col">Rattle, stripped</th><th scope="col">Rust, stripped</th></tr></thead>
+<thead><tr><th scope="col">Program</th><th scope="col">Rattle, <span class="whole">-O3</span></th><th scope="col">Rust, release</th><th scope="col">Rattle, stripped</th><th scope="col">Rust, stripped</th></tr></thead>
 <tbody>
 <tr><th scope="row"><code>hello</code></th><td>76 KB</td><td>435 KB</td><td>66 KB</td><td>329 KB</td></tr>
 <tr><th scope="row"><code>sha256</code></th><td>211 KB</td><td>451 KB</td><td>191 KB</td><td>343 KB</td></tr>
