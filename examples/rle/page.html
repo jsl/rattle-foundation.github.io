@@ -1,0 +1,48 @@
+title: Prove that a decoder gives back what the encoder was given
+pagetitle: How to prove run-length decoding gives back the input
+short: Run-length encoding, and back
+one: Encode and decode, with a proof that decoding gives back the input.
+description: How to prove an encoder and decoder round trip: run-length encoding in Rattle, with one spec that both sides meet, and a proof that decoding the encoding gives the input.
+function: encode
+show: encode,decode,round_trip
+pair_title: Break it on purpose
+pair_lede: In the branch for a repeated number, push the run back with its old count, <code>(v, n)</code>, in place of <code>(v, n + 1)</code>. Each repeat is lost.
+refused: A number goes missing.
+refused_text: The goal <code>loop-b-preserved</code> says that after each turn, the runs written out and the bytes still to read are the whole input. With the broken line, that fails.
+proved: What comes out is what went in.
+proved_text: Both sides meet one definition, <code>expand</code>, and the function <code>round_trip</code> follows from the two contracts alone.
+
+<p class="lede">To prove that a decoder gives back the input, define the decoding once in the specs, and promise on each side that it meets that definition: the encoder promises that decoding its result gives the input, and the decoder promises to do the decoding. The proof that “decode after encode” is the identity is then two contracts side by side.</p>
+
+<h2>The program</h2>
+<p><code>encode</code> turns the bytes of the input into pairs of a number and how often it repeats. <code>decode</code> writes them out again. <code>expand</code> is the definition of what a list of runs stands for, and it is the only thing in the contracts that knows about runs. <code>round_trip</code> calls both, and its contract says that the result is the input. Its body is one line, and its proof uses the two contracts above it and nothing else.</p>
+{{program}}
+
+{{pair}}
+
+<h2>The word from <code>specs/</code></h2>
+<p><code>expand</code> writes each number of a run out as often as the run says. In <code>ℕ × ℕ</code>, the sign <code>×</code> makes a pair, and <code>run.0</code> and <code>run.1</code> are its two parts.</p>
+{{code specs/Lib.antt}}
+
+<h2>The invariants</h2>
+<p>The encoder keeps a list of runs. At every turn, the runs written out, followed by the bytes not yet read, are the whole input. The decoder has two loops. The outer one keeps what it has written and the runs still to do, and the inner one also keeps how many repeats of the current run are left.</p>
+{{code proofs/Invariants.antt}}
+
+<h2>The lemmas</h2>
+<p>Each turn of the encoder changes the end of a list, so the proof needs a few facts about <code>expand</code> and the end of a list. They are small, and each is an induction or a rewrite. The default tactic gets them as extra rules in <code>proofs/Lib.antt</code>, and it uses them without further help.</p>
+{{code proofs/Lemmas.antt}}
+{{code proofs/Lib.antt}}
+
+<h2>What the contract doesn’t promise</h2>
+<ul>
+<li>It says that decoding the encoding gives the input. It doesn’t say that the encoding is short. One pair per byte would satisfy the contract too, and for input with no repeats <code>encode</code> does exactly that, so the result is longer than the input.</li>
+<li>It doesn’t say that the encoding is the shortest, or the only one. A list of runs with two neighbours of the same number also expands to the input.</li>
+<li>It doesn’t promise that <code>decode</code> accepts only what <code>encode</code> made. A run with a count of 0 is fine for it.</li>
+<li>Memory: <code>decode</code> builds the whole output in a <code>Vec</code>. No clause limits its size.</li>
+</ul>
+
+<h2>Check it yourself</h2>
+<pre class="plain" tabindex="0"><code>cargo-rattle prove</code></pre>
+{{output}}
+<p>The proved program shows the runs of <code>aaabccdddd</code>, as pairs of a byte code and a count, and then that unpacking them gives the text back:</p>
+{{run}}

@@ -1,0 +1,44 @@
+title: Prove that a sort is correct
+pagetitle: How to prove that a sorting function is correct
+short: A sort: sorted, and the same numbers
+one: Insertion sort, with an invariant for each of its two loops.
+description: How to prove a sort correct: two promises, sorted and a permutation of the input. A Rattle insertion sort is proved for every slice, with loop invariants for both loops.
+function: sort
+pair_title: Break it on purpose
+pair_lede: Turn the comparison round, <code>xs[j - 1] &lt; xs[j]</code>. The function still runs, still swaps, and sorts the wrong way.
+refused: It doesn’t sort.
+refused_text: Both loops keep an invariant about what is in order, and the compiler asks for it after each turn. With the comparison turned round, <code>loop-j-preserved</code> and <code>loop-i-preserved</code> fail.
+proved: Sorted, and nothing lost.
+proved_text: The result is in order, and it has the same numbers as the input, each as often as before.
+
+<p class="lede">To prove that a sort is correct, make two promises: the result is sorted, and it is a permutation of the input. One promise isn’t enough, since a function that returns a list of zeros is sorted, and one that returns its input is a permutation. Rattle proves both for every slice, from an invariant for each loop.</p>
+
+<h2>The program</h2>
+<p>An insertion sort. The outer loop takes the number at place <code>i</code>, and the inner loop moves it to the left, one swap at a time, until the number before it isn’t larger. <code>xs.old</code> is the slice when the function starts, and <code>xs.new</code> is the slice when it ends. <code>sorted</code> is defined below, and <code>Perm</code> comes from the library: it says that two lists hold the same numbers. The sign <code>×</code> means “and”.</p>
+{{program}}
+
+{{pair}}
+
+<h2>The words from <code>specs/</code></h2>
+<p><code>ordered xs lo hi</code> says that, between the places <code>lo</code> and <code>hi</code>, an earlier place never holds a larger number than a later one. <code>sorted</code> is that for the whole list. <code>apart</code> is used only by the proof: it says that everything before a place is at most everything after it.</p>
+{{code specs/Lib.antt}}
+
+<h2>The invariants</h2>
+<p>When the outer loop starts a turn, the places before <code>i</code> are ordered. That is its whole invariant, besides that the slice is a permutation of the original and has the same length.</p>
+<p>The inner loop has more to say. The number that is moving sits at place <code>j</code>. The places before <code>j</code> are ordered, the places from <code>j</code> to <code>i</code> are ordered, and nothing before <code>j</code> is above anything after it. When the loop stops, either <code>j</code> is 0 or the number before <code>j</code> isn’t larger, and these three facts give an ordered list up to <code>i</code>.</p>
+{{code proofs/Invariants.antt}}
+<p>Each swap is a permutation, so the second line of both invariants follows from a lemma of the library. The default tactic gets that lemma and a few about writes to a list, and nothing else is written by hand.</p>
+{{code proofs/Lib.antt}}
+
+<h2>What the contract doesn’t promise</h2>
+<ul>
+<li>It doesn’t say that equal numbers keep their order. Since the items are plain numbers, nobody can tell, but for records sorted by a key, that is a promise of its own (a stable sort), and this contract doesn’t make it.</li>
+<li>It says nothing about speed. Insertion sort takes about as many turns as the square of the length, and the measure shows only that it ends.</li>
+<li>It sorts <code>u32</code> numbers by their size. Another order needs another contract.</li>
+</ul>
+
+<h2>Check it yourself</h2>
+<pre class="plain" tabindex="0"><code>cargo-rattle prove</code></pre>
+{{output}}
+<p>The proved program sorts the six numbers 5, 2, 9, 1, 5 and 6:</p>
+{{run}}

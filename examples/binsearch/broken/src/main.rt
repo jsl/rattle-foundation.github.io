@@ -1,0 +1,38 @@
+ghost { from native.List use get_elem? as item_at };
+ghost { from Rattle.binsearch.specs use sorted };
+
+/// The place of `key` in a sorted slice, if it is there.
+#[total]
+pub fn search(items: &[u32], key: u32)
+    -> Option<usize>
+    requires { sorted items.now }
+    ensures found {
+        (i : ℕ) → result ≡ Some i
+        → item_at items.now i ≡ Some key
+    }
+    ensures missing {
+        result ≡ None → (i : ℕ)
+        → item_at items.now i ≢ Some key
+    }
+{
+    let mut low = 0;
+    let mut high = items.len();
+    while low < high {
+        let mid = low + (high - low) / 2;
+        if items[mid] < key {
+            low = mid;
+        } else if items[mid] > key {
+            high = mid;
+        } else {
+            return Some(mid);
+        }
+    }
+    None
+}
+
+#[unconfined]
+fn main() {
+    let items = [2, 3, 5, 7, 11, 13, 17];
+    println!("{:?}", search(&items, 11));
+    println!("{:?}", search(&items, 4));
+}

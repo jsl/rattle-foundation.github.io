@@ -1,0 +1,55 @@
+ghost { from Rattle.rle.specs use expand };
+
+/// Packs equal neighbours into (number, how often) pairs.
+#[total]
+pub fn encode(input: &[u8])
+    -> Vec<(u8, usize)>
+    ensures { expand result ≡ input.now }
+{
+    let mut runs = Vec::new();
+    for &b in input {
+        match runs.pop() {
+            Some((v, n)) if v == b => {
+                runs.push((v, n));
+            }
+            Some(last) => {
+                runs.push(last);
+                runs.push((b, 1));
+            }
+            None => runs.push((b, 1)),
+        }
+    }
+    runs
+}
+
+/// Writes the runs out again.
+#[total]
+pub fn decode(runs: &[(u8, usize)])
+    -> Vec<u8>
+    ensures { result ≡ expand runs.now }
+{
+    let mut out = Vec::new();
+    for run in runs {
+        let mut k = 0;
+        while k < run.1 {
+            out.push(run.0);
+            k += 1;
+        }
+    }
+    out
+}
+
+/// Packs and unpacks. What comes out is what went in.
+#[total]
+pub fn round_trip(input: &[u8]) -> Vec<u8>
+    ensures { result ≡ input.now }
+{
+    decode(&encode(input))
+}
+
+#[unconfined]
+fn main() {
+    let text = b"aaabccdddd";
+    println!("{:?}", encode(text));
+    println!("{:?}", round_trip(text) == text);
+}

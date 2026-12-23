@@ -1,0 +1,6 @@
+from Prim.Native.Nat use ◌∣◌
+from RattleGenerated.Prelude use ℕ
+
+-- g is the greatest common divisor of a and b: it divides both, and every common divisor divides it.
+abbrev pub is_gcd : ℕ → ℕ → ℕ → Type 0
+is_gcd a b g = (g ∣ a) × (g ∣ b) × ((c : ℕ) → c ∣ a → c ∣ b → c ∣ g)

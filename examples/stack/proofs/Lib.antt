@@ -1,0 +1,8 @@
+pub mod Lemmas
+
+from Rattle.core.specs.Lemmas.Auto use auto
+from Rattle.core.specs.Lemmas.Unsafe.Elements use take_next
+from Rattle.stack.crate.proofs.Lemmas use snoc_inj
+
+-- The default tactic, with two lemmas about the end of a list.
+pub ruleset default_tactic = (auto, take_next, snoc_inj)

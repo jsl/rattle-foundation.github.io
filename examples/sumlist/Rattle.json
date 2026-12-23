@@ -1,0 +1,12 @@
+{
+  "name": "sumlist",
+  "version": "0.1.0",
+  "crates": {
+    "sumlist": {
+      "path": ".",
+      "deps": [
+        "std"
+      ]
+    }
+  }
+}

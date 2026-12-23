@@ -1,0 +1,7 @@
+from RattleGenerated.Prelude use List, ℕ, [], ◌++◌, ◌∷◌
+from native.List use replicate
+
+-- A run is a number and how often it repeats. Expanding runs writes each number out that many times.
+abbrev pub expand : List (ℕ × ℕ) → List ℕ
+expand [] = []
+expand (run ∷ rest) = replicate run.1 run.0 ++ expand rest

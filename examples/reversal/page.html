@@ -1,0 +1,43 @@
+title: Prove that an in-place reversal is correct
+pagetitle: How to prove an in-place reverse is correct, in Rattle
+short: Reversing a slice in place
+one: Swaps from both ends to the middle, in place.
+description: How to prove that reversing an array in place is correct: an invariant for the swapped ends and the untouched middle, checked by the Rattle compiler for every length.
+function: reverse
+pair_title: Break it on purpose
+pair_lede: Let the loop run one turn more, <code>i &lt; n / 2 + 1</code>. It looks harmless, and it isn’t.
+refused: One turn too many.
+refused_text: For an empty slice the loop would still run once, and <code>n - 1</code> is below zero. The compiler names the goal, <code>overflow_sub-j</code>, and the two that depend on it.
+proved: Reversed, for every length.
+proved_text: The loop swaps the first place with the last, the second with the one before the last, and stops in the middle.
+
+<p class="lede">To prove that an in-place reversal is correct, say what the result is for each place, and give the loop an invariant for three zones: the places already swapped on the left, those already swapped on the right, and the middle that no swap has touched. The proof then follows from what a write to one place leaves alone in the others.</p>
+
+<h2>The program</h2>
+<p><code>items.old</code> is the slice when the function starts, and <code>items.new</code> is the slice when it ends. The contract says that the new slice is the old one <code>mirrored</code>, a word that <code>specs/</code> defines below.</p>
+{{program}}
+
+{{pair}}
+
+<h2>The word from <code>specs/</code></h2>
+<p><code>mirrored</code> has two parts. The length is the same, and the item at place <code>j</code> is the item that was at place <code>length - 1 - j</code>. That is what reversing means, place by place. The sign <code>×</code> means “and”.</p>
+{{code specs/Lib.antt}}
+
+<h2>The invariant</h2>
+<p>At the start of a turn, <code>i</code> places are swapped at each end. The first two lines keep the length and <code>i</code> in range. The next two say that the left <code>i</code> places and the right <code>i</code> places hold what the contract wants. The last one says that the middle still holds what it held at the start.</p>
+{{code proofs/Invariants.antt}}
+<p>One turn swaps the place <code>i</code> with the place <code>n - 1 - i</code>. For the compiler to see what a write leaves in the other places, <code>proofs/Lib.antt</code> adds three lemmas about writes to the default tactic. Nothing else is written by hand.</p>
+{{code proofs/Lib.antt}}
+
+<h2>What the contract doesn’t promise</h2>
+<ul>
+<li>It says nothing about time or memory. The function uses a few variables and no new slice, and no clause says so.</li>
+<li>It is about <code>u32</code> items. Another item type needs its own contract, or a generic one.</li>
+<li>It describes the slice after the function. While the function runs, the slice is half reversed, and no contract looks at that.</li>
+</ul>
+
+<h2>Check it yourself</h2>
+<pre class="plain" tabindex="0"><code>cargo-rattle prove</code></pre>
+{{output}}
+<p>The proved program reverses the list 1 to 5:</p>
+{{run}}

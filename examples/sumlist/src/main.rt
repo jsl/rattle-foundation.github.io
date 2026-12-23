@@ -1,0 +1,20 @@
+ghost { from Rattle.sumlist.specs use sum_of };
+
+/// The sum of all numbers in a slice.
+#[total]
+pub fn sum(items: &[u32]) -> u64
+    requires { sum_of items.now < 2 ^ 64 }
+    ensures { result ≡ sum_of items.now }
+{
+    let mut sum = 0;
+    for &x in items {
+        sum += x as u64;
+    }
+    sum
+}
+
+#[unconfined]
+fn main() {
+    println!("{}", sum(&[1, 2, 3, 4]));
+    println!("{}", sum(&[4_000_000_000, 4_000_000_000, 4_000_000_000]));
+}

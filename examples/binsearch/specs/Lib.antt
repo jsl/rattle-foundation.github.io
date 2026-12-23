@@ -1,0 +1,6 @@
+from RattleGenerated.Prelude use List, Option, Some, ℕ, ◌<◌, ◌≡◌, ◌≤◌, length
+from native.List use get_elem?
+
+-- Sorted: of two places, the earlier one never holds the larger number.
+abbrev pub sorted : List ℕ → Type 0
+sorted xs = (i j a b : ℕ) → i < j → get_elem? xs i ≡ Some a → get_elem? xs j ≡ Some b → a ≤ b

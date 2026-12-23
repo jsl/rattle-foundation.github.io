@@ -1,0 +1,9 @@
+from RattleGenerated.Prelude use List, ℕ, ◌-◌, ◌<◌, ◌≡◌, length
+from native.List use get_elem?
+
+-- `after` is `before` read from the back: the same length, and place j holds what place (length - 1 - j) held.
+abbrev pub mirrored : List ℕ → List ℕ → Type 0
+mirrored before after =
+  (length after ≡ length before)
+  × ((j : ℕ) → j < length before
+      → get_elem? after j ≡ get_elem? before (length before - 1 - j))

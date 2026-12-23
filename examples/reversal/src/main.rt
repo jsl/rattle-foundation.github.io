@@ -1,0 +1,24 @@
+ghost { from Rattle.reversal.specs use mirrored };
+
+/// Reverses a slice in place.
+#[total]
+pub fn reverse(items: &mut [u32])
+    ensures { mirrored items.old items.new }
+{
+    let n = items.len();
+    let mut i = 0;
+    while i < n / 2 {
+        let j = n - 1 - i;
+        let held = items[i];
+        items[i] = items[j];
+        items[j] = held;
+        i += 1;
+    }
+}
+
+#[unconfined]
+fn main() {
+    let mut items = [1, 2, 3, 4, 5];
+    reverse(&mut items);
+    println!("{:?}", items);
+}

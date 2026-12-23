@@ -1,0 +1,21 @@
+/// The larger of two numbers.
+pub fn larger(a: u32, b: u32) -> u32
+    ensures { (result ≥ a) × (result ≥ b) }
+    ensures { (result ≡ a) ⊎ (result ≡ b) }
+{
+    if a < b { a } else { b }
+}
+
+/// The largest of three. It is proved from what `larger` promises, not from its body.
+pub fn largest(a: u32, b: u32, c: u32) -> u32
+    ensures { (result ≥ a) × (result ≥ b) × (result ≥ c) }
+    ensures { (result ≡ a) ⊎ (result ≡ b) ⊎ (result ≡ c) }
+{
+    larger(larger(a, b), c)
+}
+
+#[unconfined]
+fn main() {
+    println!("{}", larger(3, 9));
+    println!("{}", largest(7, 2, 5));
+}

@@ -1,0 +1,17 @@
+from Prim.Native.Nat use ℕ, ◌%◌, ◌+◌, ◌*◌
+
+pub data Expr : Type 0 where
+  num : ℕ → Expr
+  add : Expr → Expr → Expr
+  mul : Expr → Expr → Expr
+
+-- What an expression means. Numbers wrap around at 2^32, as `u32` does.
+abbrev pub eval : Expr → ℕ
+eval (num n) = n % 4294967296
+eval (add a b) = (eval a + eval b) % 4294967296
+eval (mul a b) = (eval a * eval b) % 4294967296
+
+abbrev pub size : Expr → ℕ
+size (num _) = 1
+size (add a b) = size a + size b + 1
+size (mul a b) = size a + size b + 1

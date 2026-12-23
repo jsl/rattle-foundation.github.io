@@ -1,0 +1,37 @@
+title: Prove that code never overflows
+pagetitle: How to prove that code never overflows, in Rattle
+short: A function that can’t overflow
+one: The middle of two numbers, exact for every pair in order.
+description: How to prove that integer code never overflows: state the result in plain arithmetic, and Rattle proves that every addition stays inside its type, for all inputs.
+function: midpoint
+pair_title: Break it on purpose
+pair_lede: The usual way to write the middle of two numbers is <code>(a + b) / 2</code>. It looks right, and it fails for large numbers.
+refused: The sum doesn’t fit in 32 bits.
+refused_text: The compiler found two numbers whose sum is 2<sup>32</sup>. It needed no test to find them.
+proved: Right for every a and b.
+proved_text: More than nine quintillion pairs satisfy <code>a ≤ b</code>, and none of them had to be tried.
+
+<p class="lede">To prove that code never overflows, write the result as a contract in plain arithmetic, where numbers never wrap, and let the compiler prove that every <code>+</code>, <code>-</code> and <code>*</code> in the code stays inside its type. Rattle refuses the program until each one is proved.</p>
+
+<h2>The program</h2>
+<p>A function that gives the middle of two <code>u32</code> numbers, rounded down. <code>requires</code> is what a caller must make true. <code>ensures</code> is what the function promises back, and <code>result</code> is its return value.</p>
+{{program}}
+<p>Inside a contract, <code>a + b</code> is the true sum, even when it is larger than 2<sup>32</sup>. So the contract says that the result is the true middle. The code never forms the true sum: it adds half of the gap, <code>(b - a) / 2</code>, to <code>a</code>. The subtraction is safe because <code>requires</code> says that <code>a ≤ b</code>.</p>
+<p>The compiler also asks for one fact for the <code>-</code> and one for the <code>+</code>: that <code>b - a</code> doesn’t go below zero, and that the sum stays below 2<sup>32</sup>. The default tactic in <code>proofs/Lib.antt</code> proves both without help.</p>
+
+{{pair}}
+
+<h2>What the contract doesn’t promise</h2>
+<ul>
+<li>It says nothing about <code>a &gt; b</code>. A call that can’t show <code>a ≤ b</code> is refused where it is made.</li>
+<li>It rounds down, and says so: <code>/</code> is whole-number division.</li>
+<li>It makes no promise about time or memory.</li>
+<li><code>main</code> prints, so it is marked <code>#[unconfined]</code>, and no contract speaks for it. What it prints is only what the program did when it ran.</li>
+</ul>
+
+<h2>Check it yourself</h2>
+<p>This is a package for <code>cargo-rattle</code>. Copy the files into a folder, and run this in it:</p>
+<pre class="plain" tabindex="0"><code>cargo-rattle prove</code></pre>
+{{output}}
+<p>The proved program prints:</p>
+{{run}}

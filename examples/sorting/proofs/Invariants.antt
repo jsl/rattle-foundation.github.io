@@ -1,0 +1,30 @@
+from RattleGenerated.Prelude use ThisTarget, ℕ, ◌+◌, ◌-◌, ◌<◌, ◌≡◌, ◌≤◌, length
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Rattle.sorting.crate.given use sort-given
+from Rattle.sorting.specs use apart, ordered
+from std.List use Perm
+
+-- `now.xs.old` is the slice as it is now, and `now.args.xs.old` is what it was when the function began.
+abbrev pub sort {𝓁} : sort-given {𝓁, _}
+sort = record {
+  -- Outer loop: the places before i are sorted.
+  loop-i = λ now.
+    (length now.xs.old ≡ length now.args.xs.old)
+    × Perm now.xs.old now.args.xs.old
+    × (now.i ≤ length now.xs.old + 1)
+    × ordered now.xs.old 0 now.i;
+  loop-i-measure = λ now. length now.xs - now.i;
+  -- Inner loop: the number from place i is moving left, and has reached place j.
+  -- The places before j are sorted, and so are the places from j to i.
+  -- Nothing before j is above anything after j.
+  loop-j = λ now.
+    (length now.xs.old ≡ length now.args.xs.old)
+    × Perm now.xs.old now.args.xs.old
+    × (now.j ≤ now.i)
+    × (now.i < length now.xs.old)
+    × ordered now.xs.old 0 now.j
+    × ordered now.xs.old now.j (now.i + 1)
+    × apart now.xs.old now.j (now.i + 1);
+  loop-j-measure = λ now. now.j;
+}

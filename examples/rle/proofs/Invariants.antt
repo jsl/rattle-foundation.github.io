@@ -1,0 +1,20 @@
+from RattleGenerated.Prelude use ThisTarget, ◌++◌, ◌-◌, ◌≡◌, ◌≤◌
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Rattle.rle.crate.given use decode-given, encode-given
+from native.List use replicate
+from Rattle.rle.specs use expand
+
+abbrev pub encode {𝓁} : encode-given {𝓁, _}
+encode = record {
+  loop-b = λ now. expand now.runs ++ now.b-iterator ≡ now.input.now;
+}
+
+abbrev pub decode {𝓁} : decode-given {𝓁, _}
+decode = record {
+  loop-run = λ now. now.out ++ expand now.run-iterator ≡ expand now.runs.now;
+  loop-k = λ now.
+    (now.k ≤ now.run.now.1)
+    × (now.out ++ replicate (now.run.now.1 - now.k) now.run.now.0 ++ expand now.run-iterator ≡ expand now.runs.now);
+  loop-k-measure = λ now. now.run.1 - now.k;
+}

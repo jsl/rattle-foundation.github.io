@@ -1,0 +1,12 @@
+{
+  "name": "numparse",
+  "version": "0.1.0",
+  "crates": {
+    "numparse": {
+      "path": ".",
+      "deps": [
+        "std"
+      ]
+    }
+  }
+}

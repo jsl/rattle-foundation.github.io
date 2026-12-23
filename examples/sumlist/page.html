@@ -1,0 +1,42 @@
+title: Prove a loop correct with a loop invariant
+pagetitle: How to prove a loop correct with an invariant, in Rattle
+short: The sum of a list, with a loop invariant
+one: A loop that adds up a slice, and the invariant that proves it.
+description: How to prove a loop correct: a loop invariant is a fact that holds at every turn. A worked Rattle example sums a slice and proves the result equals the sum of its list.
+function: sum
+pair_title: Break it on purpose
+pair_lede: Take away the <code>requires</code> line. A slice of enough large numbers has a sum that doesn’t fit in a <code>u64</code>.
+refused: The running sum may not fit.
+refused_text: The goal <code>overflow_add-sum</code> asks for a proof that <code>sum + x</code> is below 2<sup>64</sup>, and nothing in the contract gives it.
+proved: The loop gives the sum of the list.
+proved_text: The invariant carries the proof from one turn to the next, and the contract’s <code>requires</code> keeps the sum in range.
+
+<p class="lede">To prove a loop correct, write a loop invariant: a fact about the variables that is true before the loop, stays true after each turn, and gives you the contract when the loop ends. The compiler checks those three steps. The invariant is the one thing you supply.</p>
+
+<h2>The program</h2>
+<p>The function says that its result is the sum of the list that the slice holds. <code>requires</code> says that this sum fits in a <code>u64</code>, because the result has to.</p>
+{{program}}
+
+{{pair}}
+
+<h2>The word from <code>specs/</code></h2>
+<p>The contract needs a word that Rust doesn’t have: the sum of a list. It is written in AnTT, the language of the proofs. It says what the sum is, by cases: 0 for an empty list, otherwise the first number plus the sum of the rest.</p>
+{{code specs/Lib.antt}}
+
+<h2>The invariant</h2>
+<p>The loop goes over the slice. At the start of each turn, <code>x-iterator</code> is the part of the slice that hasn’t been seen yet. The invariant says that the sum so far, plus the sum of what is left, is the sum of the whole slice.</p>
+{{code proofs/Invariants.antt}}
+<p>At the start, nothing has been added and everything is left, so the invariant holds. A turn moves one number from “left” to “so far”, and the invariant still holds, because the sum of a list that starts with <code>x</code> is <code>x</code> plus the sum of the rest. At the end nothing is left, and the sum of the empty list is 0, so the sum so far is the sum of the slice. The default tactic checks each step once it has the invariant.</p>
+
+<h2>What the contract doesn’t promise</h2>
+<ul>
+<li>It says nothing about how long the loop takes. It ends, because a loop over a slice takes one turn for each element.</li>
+<li>A slice whose true sum is 2<sup>64</sup> or more is refused where the call is made, because the caller can’t show the <code>requires</code>.</li>
+<li>It proves that the result is <code>sum_of</code> of the list. If <code>sum_of</code> were defined wrongly, the proof would still pass, so read that definition too. It is three lines.</li>
+</ul>
+
+<h2>Check it yourself</h2>
+<pre class="plain" tabindex="0"><code>cargo-rattle prove</code></pre>
+{{output}}
+<p>The proved program prints:</p>
+{{run}}

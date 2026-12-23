@@ -1,0 +1,9 @@
+from RattleGenerated.Prelude use List, None, ℕ, ◌*◌, ◌+◌, ◌-◌, ◌<◌, ◌≡◌, ◌∷◌, []
+from Rattle.numparse.specs use fits, read_digits
+
+-- Once the number read so far is over the limit, reading more digits can only keep it there.
+pub too_big : (so_far : ℕ) (rest : List ℕ) → 4294967295 < so_far → fits (read_digits so_far rest) ≡ None
+too_big so_far [] big = grind
+too_big so_far (c ∷ rest) big =
+  let next_big : 4294967295 < so_far * 10 + (c - 48) = omega in
+  grind (too_big (so_far * 10 + (c - 48)) rest next_big)

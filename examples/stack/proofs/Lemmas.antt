@@ -1,0 +1,8 @@
+from RattleGenerated.Prelude use List, ℕ, ◌++◌, ◌≡◌, ◌∷◌, []
+
+-- Two lists that end the same way, and are equal after that, are equal before it too.
+pub snoc_inj : (xs ys : List ℕ) (a b : ℕ) → xs ++ [ a ] ≡ ys ++ [ b ] → (xs ≡ ys) × (a ≡ b)
+snoc_inj [] [] a b h = grind only h
+snoc_inj [] (y ∷ ys) a b h = absurd (grind only h)
+snoc_inj (x ∷ xs) [] a b h = absurd (grind only h)
+snoc_inj (x ∷ xs) (y ∷ ys) a b h = grind (snoc_inj xs ys a b (grind only h), h)

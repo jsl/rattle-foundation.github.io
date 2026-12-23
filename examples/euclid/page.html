@@ -1,0 +1,45 @@
+title: Prove that a loop terminates
+pagetitle: How to prove that a loop terminates, in Rattle
+short: A loop that is proved to end
+one: Euclid’s algorithm, with a measure that shrinks in every turn.
+description: How to prove termination: name a number that gets smaller in every turn of the loop. A Rattle example proves Euclid's algorithm ends and gives the greatest common divisor.
+function: gcd
+pair_title: Break it on purpose
+pair_lede: Keep the remainder, but add one: <code>b = rest + 1</code>. The numbers stay small, and it’s no longer clear that the loop ends.
+refused: Nothing says it ends.
+refused_text: The compiler asks that <code>b</code> is smaller after each turn, the goal <code>loop-b-smaller</code>. With the extra one it may stay the same, and the invariant fails as well, which is the goal <code>loop-b-preserved</code>.
+proved: It ends, and the answer is right.
+proved_text: The remainder is always smaller than <code>b</code>, so <code>b</code> shrinks in every turn until it reaches 0.
+
+<p class="lede">To prove that a loop terminates, name a measure: a number that is smaller after every turn and can’t go below 0. Rattle asks for a measure for each <code>while</code> loop in a function marked <code>#[total]</code>, and proves that it shrinks. If the loop doesn’t end, no measure exists, and the function is refused.</p>
+
+<h2>The program</h2>
+<p><code>#[total]</code> promises that the function always returns, without a panic and without running for ever. The loop has no counter, and the number of turns depends on the input, so the compiler needs a reason. The contract says what the result is: <code>is_gcd a b result</code>, defined below.</p>
+{{program}}
+
+{{pair}}
+
+<h2>The word from <code>specs/</code></h2>
+<p><code>is_gcd a b g</code> says that <code>g</code> divides both numbers, and that every number that divides both of them divides <code>g</code>. That is what “greatest common divisor” means, without a word about how to find it. (<code>∣</code> means “divides”, and <code>×</code> means “and”.)</p>
+{{code specs/Lib.antt}}
+
+<h2>The measure, and the invariant</h2>
+<p>The measure is <code>b</code>. In each turn, the new <code>b</code> is the remainder of <code>a</code> divided by <code>b</code>, and a remainder is always smaller than what it was divided by. The compiler knows that, so the measure line is the whole termination argument.</p>
+<p>The invariant is for the answer. The numbers that divide both <code>a</code> and <code>b</code> are, in every turn, the same as those that divide the two numbers that the function started with. When <code>b</code> reaches 0, the divisors of <code>a</code> and <code>0</code> are the divisors of <code>a</code>, so <code>a</code> is the greatest.</p>
+{{code proofs/Invariants.antt}}
+<p>One fact is added to the default tactic: that a number divides <code>a</code> and <code>b</code> exactly when it divides <code>b</code> and the remainder of <code>a</code> by <code>b</code>. The library has it, and <code>proofs/Lib.antt</code> only names it.</p>
+{{code proofs/Lib.antt}}
+
+<h2>What the contract doesn’t promise</h2>
+<ul>
+<li>It doesn’t say how many turns the loop takes. The measure shows that the number is finite, and it can’t be read as a bound on the time.</li>
+<li>It says nothing about numbers beyond 64 bits. The function takes <code>u64</code>.</li>
+<li>For <code>gcd(0, 0)</code> it gives 0. The definition allows it, since every number divides 0.</li>
+<li>Not every loop has a measure. For the Collatz iteration (halve an even number, triple an odd one and add 1), nobody knows whether it always ends, so no measure is known. Marked <code>#[total]</code>, such a loop is refused with a goal for its measure. Without the mark, the compiler asks for no measure and makes no promise that the loop ends.</li>
+</ul>
+
+<h2>Check it yourself</h2>
+<pre class="plain" tabindex="0"><code>cargo-rattle prove</code></pre>
+{{output}}
+<p>The proved program prints the greatest common divisor of 48 and 18, of 17 and 5, and of 0 and 9:</p>
+{{run}}
