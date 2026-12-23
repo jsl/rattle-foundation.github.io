@@ -1,0 +1,13 @@
+overflow: ok  (run and prove 6081 ms)
+inbounds: ok  (run and prove 5510 ms)
+larger: ok  (run and prove 5645 ms)
+sumlist: ok  (run and prove 5769 ms)
+binsearch: ok  (run and prove 6451 ms)
+sorting: ok  (run and prove 5842 ms)
+reversal: ok  (run and prove 5544 ms)
+stack: ok  (run and prove 6478 ms)
+numparse: ok  (run and prove 5782 ms)
+rle: ok  (run and prove 6448 ms)
+euclid: ok  (run and prove 5588 ms)
+calc: ok  (run and prove 5395 ms)
+

@@ -50,4 +50,4 @@ error: `search` has goals that its tactic doesn't prove
 found 1 error
 error: the theorem of `binsearch` failed, so nothing is proved
 exit 101
-seconds 6.6
+seconds 4.3

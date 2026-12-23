@@ -25,4 +25,4 @@ error: `midpoint` has goals that its tactic doesn't prove
 found 1 error
 error: the theorem of `overflow` failed, so nothing is proved
 exit 101
-seconds 5.3
+seconds 3.3

@@ -1,11 +1,11 @@
     Checking the proof kit of /pkg/rattle-x86_64-linux
      Proving calc v0.1.0 (.)
      Proving the program `calc` as a whole
-      Proved `calc` (5 steps, 4.9s)
+      Proved `calc` (5 steps, 5.5s)
         Made the proved program target/prove/bin/calc
 note: this rests on this compiler's own checker, which is not itself verified, and on the logic and the standard library's proofs, which are taken from the proof kit, which was checked when it was made. It says that the code meets its contracts (specs/), and nothing about whether they say enough: read them.
 exit 0
-seconds 7.7
+seconds 8.1
 ---run
 13 13
 ---status

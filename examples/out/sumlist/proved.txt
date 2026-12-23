@@ -1,11 +1,11 @@
     Checking the proof kit of /pkg/rattle-x86_64-linux
      Proving sumlist v0.1.0 (.)
      Proving the program `sumlist` as a whole
-      Proved `sumlist` (5 steps, 9.3s)
+      Proved `sumlist` (5 steps, 4.4s)
         Made the proved program target/prove/bin/sumlist
 note: this rests on this compiler's own checker, which is not itself verified, and on the logic and the standard library's proofs, which are taken from the proof kit, which was checked when it was made. It says that the code meets its contracts (specs/), and nothing about whether they say enough: read them.
 exit 0
-seconds 12.3
+seconds 6.7
 ---run
 10
 12000000000

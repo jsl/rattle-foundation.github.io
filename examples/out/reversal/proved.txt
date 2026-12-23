@@ -1,11 +1,11 @@
     Checking the proof kit of /pkg/rattle-x86_64-linux
      Proving reversal v0.1.0 (.)
      Proving the program `reversal` as a whole
-      Proved `reversal` (5 steps, 6.4s)
+      Proved `reversal` (5 steps, 4.5s)
         Made the proved program target/prove/bin/reversal
 note: this rests on this compiler's own checker, which is not itself verified, and on the logic and the standard library's proofs, which are taken from the proof kit, which was checked when it was made. It says that the code meets its contracts (specs/), and nothing about whether they say enough: read them.
 exit 0
-seconds 9.4
+seconds 6.7
 ---run
 [5, 4, 3, 2, 1]
 ---status

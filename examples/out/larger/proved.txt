@@ -1,11 +1,11 @@
     Checking the proof kit of /pkg/rattle-x86_64-linux
      Proving larger v0.1.0 (.)
      Proving the program `larger` as a whole
-      Proved `larger` (5 steps, 6.6s)
+      Proved `larger` (5 steps, 4.4s)
         Made the proved program target/prove/bin/larger
 note: this rests on this compiler's own checker, which is not itself verified, and on the logic and the standard library's proofs, which are taken from the proof kit, which was checked when it was made. It says that the code meets its contracts (specs/), and nothing about whether they say enough: read them.
 exit 0
-seconds 9.3
+seconds 7.0
 ---run
 9
 7
