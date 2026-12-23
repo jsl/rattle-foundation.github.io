@@ -210,14 +210,16 @@ def make_step(name):
     names_ = [f"<code>{f}</code>" for f in own]
     listed = names_[0] if len(names_) == 1 else ", ".join(names_[:-1]) + " and " + names_[-1]
     ref = next((m[0].rstrip(".") for f in files for m in [re.search(rf"Rattle\.{name}\.[a-z_.]+", read(name, f))] if m), None)
+    # `new` writes src/main.rt and proofs/Lib.antt itself; a file of the page with either name takes its place.
     if own == ["src/main.rt"]:
-        text = "Then replace <code>src/main.rt</code> with the whole file that is behind the first listing, since the listing itself stops before <code>main</code>."
+        text = "Then replace <code>src/main.rt</code>, which the command <code>new</code> wrote, with the whole file that is behind the first listing, since the listing itself stops before <code>main</code>."
     else:
-        text = f"Then add these files, which are all below: {listed}. For <code>src/main.rt</code>, copy the whole file that is behind the first listing, since the listing itself stops before <code>main</code>."
+        taken = [f"<code>{f}</code>" for f in ("src/main.rt", "proofs/Lib.antt") if f in own]
+        text = f"Then replace or add these files, which are all below: {listed}. The command <code>new</code> has written {' and '.join(taken)} already, so {'that one is' if len(taken) == 1 else 'those two are'} replaced. For <code>src/main.rt</code>, copy the whole file that is behind the first listing, since the listing itself stops before <code>main</code>."
     text += f" The package has to be called <code>{name}</code>, because the code says <code>{ref}</code>." if ref else f" Call it <code>{name}</code> to get the output below."
     if "proofs/Lib.antt" not in own:
         text += " Leave the <code>proofs/Lib.antt</code> that <code>new</code> wrote as it is."
-    return f'<h2>Make the package</h2>\n<pre class="plain" tabindex="0"><code>{chr(10).join(commands)}</code></pre>\n<p>{text}</p>'
+    return f'<h2>Make the package</h2>\n<pre class="plain" tabindex="0"><code>{chr(10).join(commands)}</code></pre>\n<p>{text}</p>\n<p>On Windows, <code>cargo-rattle run</code> works, and <code>cargo-rattle prove</code> needs Linux, or WSL.</p>'
 
 
 def build_body(name, meta, body, position, all_names):
@@ -250,7 +252,7 @@ def build_body(name, meta, body, position, all_names):
             text, _, _, _ = result(name, "proved")
             page.append(f'<pre class="plain" tabindex="0"><code>{esc(proved_lines(text))}</code></pre>')
         elif part == "run":
-            page.append(f'<pre class="plain" tabindex="0"><code>cargo-rattle run</code></pre>\n<pre class="plain" tabindex="0"><code>{esc(result(name, "proved")[1])}</code></pre>')
+            page.append(f'<pre class="plain" tabindex="0"><code>cargo-rattle run</code></pre>\n<pre class="plain" tabindex="0"><code>{esc(result(name, "proved")[1])}</code></pre>\n<p class="source">From <code>cargo-rattle run</code> in {PACKAGE}. It also prints how the program was built, and four notes, before this; they are left out here.</p>')
         else:
             page.append(listing(name, part.split(" ", 1)[1]))
     flush()
@@ -285,7 +287,7 @@ def pages():
 <div class="opening">
 <h1>Rattle by example</h1>
 <p class="lede">Twelve small programs, each proved correct by the Rattle compiler for every input, from a function that can’t overflow to an optimizer that can’t change what an expression means. Each page answers one question that people ask about proving code, and shows what the compiler says when the code is wrong.</p>
-<p class="by">Every page begins with the commands that make the program’s package, and then lists its files. With the <a href="/install/">download</a> alone, <code>cargo-rattle prove</code> checks it, and the proof times on these pages are from that command. A proof says that the code keeps its contract. Each page names what the contract leaves out. Every <code>main</code> that prints is marked <code>#[unconfined]</code>, which means that no contract speaks for it.</p>
+<p class="by">Every page begins with the commands that make the program’s package, and then lists its files. With the <a href="/install/">download</a> alone, <code>cargo-rattle prove</code> checks it on Linux, and the proof times on these pages are from that command. On Windows, <code>cargo-rattle run</code> works and <code>prove</code> needs Linux, or WSL. A proof says that the code keeps its contract. Each page names what the contract leaves out. Every <code>main</code> that prints is marked <code>#[unconfined]</code>, which means that no contract speaks for it.</p>
 </div>
 <ol class="tour">
 {rows}</ol>
