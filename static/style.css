@@ -182,6 +182,19 @@ th { font-weight: 700; }
 td:last-child, th:last-child { padding-inline-end: 0; }
 td code { white-space: nowrap; }
 
+/* The chart on the speed page: ink and sand, no other colour. Hollow is level or faster, filled is slower. */
+.chart { display: block; width: 100%; max-width: 34rem; height: auto; }
+.chart text { fill: var(--text); font: 500 14px Text, "Helvetica Neue", Arial, sans-serif; font-variant-numeric: tabular-nums; }
+.chart .tick, .chart .label { fill: var(--text-secondary); font-weight: 400; }
+.chart .axis { stroke: var(--line); stroke-width: 1; }
+.chart .one { stroke: var(--text-secondary); }
+.chart .stem { stroke: var(--text-secondary); stroke-width: 2; }
+.chart .dot { fill: var(--surface); stroke: var(--text); stroke-width: 2; }
+.chart .slow { fill: var(--text); }
+.part > h2 + .body { margin-block-start: 1.5rem; }
+.body > h3 { font-size: 1.1875rem; font-weight: 600; margin-block-start: 2.25rem; }
+.chart-key { margin-block-start: .5rem; color: var(--text-secondary); font-size: .9375rem; }
+
 footer { border-block-start: 1px solid var(--line); padding-block: 1.75rem 3rem; font-size: .9375rem; color: var(--text-secondary); }
 footer ul { display: flex; flex-wrap: wrap; list-style: none; padding: 0; margin-block-start: .25rem; gap: 0 1.5rem; }
 footer li a { display: block; padding-block: .5rem; }
