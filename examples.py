@@ -230,9 +230,11 @@ def pages():
         meta, _ = head_body(read(name, "page.html"))
         rows += f'<li><h2><a href="/examples/{name}/">{meta["short"]}</a></h2><p>{meta["one"]}</p></li>\n'
     over = f"""<div class="page">
+<div class="opening">
 <h1>Rattle by example</h1>
 <p class="lede">Twelve small programs, each proved correct by the Rattle compiler for every input, from a function that can’t overflow to an optimizer that can’t change what an expression means. Each page answers one question that people ask about proving code, and shows what the compiler says when the code is wrong.</p>
 <p class="by">Every program is a package that you can copy. With the <a href="/install/">download</a> alone, <code>cargo-rattle prove</code> checks it, and the proof times on these pages are from that command. A proof says that the code keeps its contract. Each page names what the contract leaves out. Every <code>main</code> that prints is marked <code>#[unconfined]</code>, which means that no contract speaks for it.</p>
+</div>
 <ol class="tour">
 {rows}</ol>
 </div>"""
