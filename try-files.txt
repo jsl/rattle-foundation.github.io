@@ -1,0 +1,4 @@
+# The two files of the /try/ page. They are not in git: fetch.py downloads them from the release
+# named here and checks size and SHA-256. One line each: name, size in bytes, SHA-256, address.
+antt.wasm.gz 11311681 0a8612f90975b13c1834c978095ab721275c31f125c7b31caf27132ad260bc9b https://github.com/rattle-foundation/rattle-foundation.github.io/releases/download/try-1/antt.wasm.gz
+std.bin.gz 3597524 b5a63ced0cf271562588147f3b289b6911ee6cf6d6470bc0ac5a3cdf5bcfd820 https://github.com/rattle-foundation/rattle-foundation.github.io/releases/download/try-1/std.bin.gz

@@ -1,3 +1,4 @@
 __pycache__/
 /out/
 static/try/*.gz
+static/try/*.part

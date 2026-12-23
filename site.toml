@@ -6,6 +6,10 @@ tag = "v0.1.0-preview.2"
 linux_size = "311 MB"
 windows_size = "54 MB"
 try_mb = "15"
+# false leaves the page /check/, its menu entry and the files of /try/ out of the site.
+try = true
+# The commit of the proof checker that the page runs (its files are built from it).
+try_commit = "9e688268cc77"
 
 # The files of the release, for release.json: what install.sh and install.ps1 check a download against.
 # Copy the sizes and hashes from the release's SHA256SUMS and its asset list. "unpacked" is what an archive takes on disk.

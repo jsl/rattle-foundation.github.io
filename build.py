@@ -23,6 +23,12 @@ ICONS = {
 }
 
 
+# One switch in site.toml: try = false leaves out the page /check/, its menu entry and the files of /try/.
+TRY = SITE.get("try", True)
+if not TRY:
+    NAV = [it for it in NAV if it[0] != "/check/"]
+
+
 def fill(text):
     return re.sub(r"\{\{(\w+)\}\}", lambda m: (SITE | ICONS)[m[1]], text)
 
@@ -109,13 +115,15 @@ def release_json():
 
 
 def main():
-    shutil.copytree(ROOT / "static", OUT, dirs_exist_ok=True)
+    shutil.copytree(ROOT / "static", OUT, dirs_exist_ok=True, ignore=None if TRY else shutil.ignore_patterns("try"))
     text = release_json()
     (OUT / "releases").mkdir(exist_ok=True)
     (OUT / "release.json").write_text(text, encoding="utf-8", newline="\n")
     (OUT / "releases" / f"{SITE['tag']}.json").write_text(text, encoding="utf-8", newline="\n")
     addresses = []
     for path in sorted((ROOT / "pages").glob("*.html")):
+        if path.stem == "check" and not TRY:
+            continue
         here, text = page(path)
         if path.stem == "404":
             (OUT / "404.html").write_text(text, encoding="utf-8", newline="\n")

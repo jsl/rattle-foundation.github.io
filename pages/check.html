@@ -47,6 +47,7 @@ add-zero n = refl
 <h2>What runs here</h2>
 <div class="body">
 <p>The checker is the same program as <code>antt check</code> on the command line, compiled to WebAssembly, with its main kernel. It is not the proved kernel: for a verdict that you rely on, use the installed checker with the proved kernel. It runs in a worker of this tab. Your text is not sent anywhere, and nothing is loaded before you press Check. Then the browser fetches about {{try_mb}} MB, once, and keeps it.</p>
+<p>This checker was built from <a href="{{repo}}/commit/{{try_commit}}">commit <code>{{try_commit}}</code></a> of the Rattle repository, a change that is not part of the main branch yet. The <code>antt</code> that you install may differ from it.</p>
 <p>The standard library comes with the results of an earlier check, and the checker takes them on trust, as the command line does with its cache. What you write is checked in full.</p>
 </div>
 </section>

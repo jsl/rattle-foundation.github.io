@@ -94,9 +94,27 @@ if "--links" in sys.argv:
         if status != 200:
             errors.append(f"{status}: {it}")
 
-# release.json is what the installers believe: it has to fit site.toml, the pages and the scripts.
-import json, tomllib
+# The /try/ page: with the switch off, nothing of it may be left; with it on, the two files have to be the ones that try-files.txt names.
+import hashlib, json, tomllib
 site = tomllib.loads((ROOT / "site.toml").read_text(encoding="utf-8"))
+if site.get("try", True):
+    for line in (ROOT / "try-files.txt").read_text(encoding="utf-8").splitlines():
+        if not line.strip() or line.startswith("#"):
+            continue
+        name, size, sha = line.split()[:3]
+        path = OUT / "try" / name
+        if not path.is_file():
+            errors.append(f"try/{name}: missing (python fetch.py brings it)")
+        elif path.stat().st_size != int(size) or hashlib.sha256(path.read_bytes()).hexdigest() != sha:
+            errors.append(f"try/{name}: not the file that try-files.txt names")
+else:
+    if (OUT / "try").exists() or (OUT / "check").exists():
+        errors.append("try is off, but out/ has try/ or check/")
+    for file in OUT.rglob("*"):
+        if file.suffix in (".html", ".xml", ".txt") and re.search(r"/check/|/try/", file.read_text(encoding="utf-8", errors="ignore")):
+            errors.append(f"try is off, but {file.relative_to(OUT).as_posix()} names /check/ or /try/")
+
+# release.json is what the installers believe: it has to fit site.toml, the pages and the scripts.
 try:
     release = json.loads((OUT / "release.json").read_text(encoding="utf-8"))
 except Exception as e:
