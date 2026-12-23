@@ -11,7 +11,7 @@ refused_text: The compiler asks that <code>b</code> is smaller after each turn, 
 proved: It ends, and the answer is right.
 proved_text: The remainder is always smaller than <code>b</code>, so <code>b</code> shrinks in every turn until it reaches 0.
 
-<p class="lede">To prove that a loop terminates, name a measure: a number that is smaller after every turn and can’t go below 0. Rattle asks for a measure for each loop in a function marked <code>#[total]</code>, and proves that it shrinks. If the loop doesn’t end, no measure exists, and the function is refused.</p>
+<p class="lede">To prove that a loop terminates, name a measure: a number that is smaller after every turn and can’t go below 0. Rattle asks for a measure for each <code>while</code> loop in a function marked <code>#[total]</code>, and proves that it shrinks. If the loop doesn’t end, no measure exists, and the function is refused.</p>
 
 <h2>The program</h2>
 <p><code>#[total]</code> promises that the function always returns, without a panic and without running for ever. The loop has no counter, and the number of turns depends on the input, so the compiler needs a reason. The contract says what the result is: <code>is_gcd a b result</code>, defined below.</p>
