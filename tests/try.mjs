@@ -62,14 +62,36 @@ async function waitVerdict(page, ms = 180000) { await page.waitForFunction(() =>
   await page.click("#check");
   ok(await waitVerdict(page) === "Accepted.", "explicit check of shared proof");
   for (const fragment of ["%FF", "x".repeat(8000), ""]) {
-    await page.evaluate(hash => { location.hash = "#proof=" + hash; }, fragment);
-    await page.waitForFunction(() => document.getElementById("source").value === "");
-    ok(await shown(page) === null, "invalid link clears stale verdict");
-    await page.click('[data-example="right"]');
+    await page.evaluate(hash => new Promise(resolve => {
+      window.addEventListener("hashchange", () => resolve(), { once: true });
+      location.hash = "#proof=" + hash;
+    }), fragment);
+    ok(await shown(page) === null && await value() === text, "invalid link clears verdict and preserves edits");
   }
   await page.evaluate(() => { location.hash = "#proof=a+b"; });
   await page.waitForFunction(() => document.getElementById("source").value === "a+b");
   ok(await shown(page) === null, "literal plus survives a same-page link");
+  await page.context().close();
+}
+
+{
+  const page = await open(null, "#proof=%FF");
+  ok(await page.inputValue("#source") === "" && await shown(page) === null, "invalid initial link shows no example or verdict");
+  await page.context().close();
+}
+
+// Following a second link must detach an in-flight check, even before its worker loads.
+{
+  const page = await open(null, "#proof=" + encodeURIComponent(right));
+  await page.evaluate(hash => {
+    document.getElementById("check").click();
+    location.hash = hash;
+  }, "#proof=" + encodeURIComponent(wrong));
+  await page.waitForFunction(t => document.getElementById("source").value === t, wrong);
+  ok(await shown(page) === null && await page.isEnabled("#check") && await page.isEditable("#source"),
+    "a new proof link cancels the previous check and waits for the reader");
+  await page.click("#check");
+  ok(await waitVerdict(page) === "Refused.", "the verdict belongs to the second proof");
   await page.context().close();
 }
 

@@ -9,7 +9,7 @@
     wrong: "from std.Nat use ℕ, zero, suc, ◌+◌\nfrom std.Path use refl, ◌≡◌\n\nadd-one : (n : ℕ) → n + suc zero ≡ n\nadd-one n = refl\n",
   };
   // Match the book and Rattle Shed. Split before decoding so + and encoded & stay in the proof.
-  function loadProof() {
+  function loadProof(initial) {
     const hash = location.hash;
     if (!hash.startsWith("#proof=")) return;
     if (busy) {
@@ -18,20 +18,27 @@
     }
     hide();
     const encoded = hash.length <= 8000 ? hash.slice(7).split("&", 1)[0] : "";
+    let text;
     try {
-      source.value = decodeURIComponent(encoded);
+      text = decodeURIComponent(encoded);
     } catch {
-      source.value = "";
+      text = "";
     }
-    say(source.value ? "Shared proof loaded. Press Check." : "Invalid or empty proof link.");
+    if (!text) {
+      if (initial) source.value = "";
+      say(initial ? "Invalid or empty proof link." : "Invalid or empty proof link. Editor unchanged.");
+      return;
+    }
+    source.value = text;
+    say("Shared proof loaded. Press Check.");
   }
 
   // A module with one `try_table`: a browser that cannot validate it has no WebAssembly exceptions, and the checker needs them.
   const probe = new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 1, 4, 1, 96, 0, 0, 3, 2, 1, 0, 10, 8, 1, 6, 0, 31, 64, 0, 11, 11]);
   const can = typeof Worker === "function" && typeof DecompressionStream === "function" && typeof WebAssembly === "object" && WebAssembly.validate(probe);
   let busy = false;
-  window.addEventListener("hashchange", loadProof);
-  loadProof();
+  window.addEventListener("hashchange", () => loadProof(false));
+  loadProof(true);
   if (!can) {
     $("unsupported").hidden = false;
     $("check").disabled = true;
